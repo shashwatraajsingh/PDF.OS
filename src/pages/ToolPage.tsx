@@ -1,17 +1,17 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { ArrowLeft, X, Plus, Zap, GripVertical } from "lucide-react";
-import { getToolById } from "@/lib/toolsData";
-import { DropZone } from "@/components/DropZone";
-import { PageGrid } from "@/components/PageGrid";
-import { ProgressBar } from "@/components/ProgressBar";
-import { SuccessState } from "@/components/SuccessState";
-import { SignaturePad } from "@/components/SignaturePad";
-import { SignaturePlacer } from "@/components/SignaturePlacer";
-import { FormFiller } from "@/components/FormFiller";
-import { RedactionCanvas } from "@/components/RedactionCanvas";
-import { CropPreview } from "@/components/CropPreview";
-import * as pdfTools from "@/lib/pdfTools";
+import { ArrowLeft, X, Plus, GripVertical } from "lucide-react";
+import { toolsData } from "../lib/toolsData";
+import { DropZone } from "../components/DropZone";
+import { PageGrid } from "../components/PageGrid";
+import { ProgressBar } from "../components/ProgressBar";
+import { SuccessState } from "../components/SuccessState";
+import { SignaturePad } from "../components/SignaturePad";
+import { SignaturePlacer } from "../components/SignaturePlacer";
+import { FormFiller } from "../components/FormFiller";
+import { RedactionCanvas } from "../components/RedactionCanvas";
+import { CropPreview } from "../components/CropPreview";
+import * as pdfTools from "../lib/pdfTools";
 
 type PDFDoc = import("pdfjs-dist").PDFDocumentProxy;
 
@@ -40,8 +40,6 @@ function formatSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-/* ─── Watermark live preview ──────────────────────────────────────────────── */
-
 function WatermarkPreview({ pdfDoc, text, opacity }: { pdfDoc: PDFDoc; text: string; opacity: number }) {
   const totalPages = pdfDoc.numPages;
   const canvasRefs = useRef<(HTMLCanvasElement | null)[]>([]);
@@ -68,9 +66,9 @@ function WatermarkPreview({ pdfDoc, text, opacity }: { pdfDoc: PDFDoc; text: str
           ctx.translate(canvas.width / 2, canvas.height / 2);
           ctx.rotate(-Math.PI / 4);
           ctx.globalAlpha = opacity;
-          ctx.fillStyle = "#808080";
+          ctx.fillStyle = "#00dce5";
           const fontSize = Math.min(canvas.width, canvas.height) * 0.08;
-          ctx.font = `bold ${fontSize}px Helvetica, sans-serif`;
+          ctx.font = `bold ${fontSize}px Space Grotesk, sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(text || "WATERMARK", 0, 0);
@@ -83,26 +81,23 @@ function WatermarkPreview({ pdfDoc, text, opacity }: { pdfDoc: PDFDoc; text: str
 
   return (
     <div className="mb-4">
-      <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block mb-2">
-        Preview — all {totalPages} page{totalPages !== 1 ? "s" : ""}
+      <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint block mb-2">
+        Page Preview ({totalPages} Pages)
       </label>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
         {Array.from({ length: totalPages }, (_, i) => (
-          <div key={i} className="flex flex-col items-center gap-1">
+          <div key={i} className="flex flex-col items-center gap-1 group">
             <canvas
               ref={(el) => { canvasRefs.current[i] = el; }}
-              className="rounded-lg border border-border bg-card shadow-sm max-w-full"
+              className="rounded-lg border border-white/5 bg-surface-container-low shadow-sm max-w-full group-hover:border-surface-tint/30 transition-colors"
             />
-            <span className="text-[10px] font-mono text-muted-foreground">{i + 1}</span>
+            <span className="text-[10px] font-mono text-outline">{i + 1}</span>
           </div>
         ))}
       </div>
     </div>
   );
 }
-
-/* CropPreview moved to src/components/CropPreview.tsx */
-/* ─── Merge file order with drag & drop ───────────────────────────────── */
 
 function MergeFileOrder({ files, onReorder }: { files: File[]; onReorder: (files: File[]) => void }) {
   const [dragIdx, setDragIdx] = useState<number | null>(null);
@@ -138,8 +133,8 @@ function MergeFileOrder({ files, onReorder }: { files: File[]; onReorder: (files
 
   return (
     <div className="space-y-1 mt-4">
-      <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block mb-2">
-        File order — drag to reorder
+      <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint block mb-4">
+        File Order — Drag to Reorder
       </label>
       {files.map((f, i) => (
         <div
@@ -149,25 +144,23 @@ function MergeFileOrder({ files, onReorder }: { files: File[]; onReorder: (files
           onDragOver={(e) => handleDragOver(e, i)}
           onDrop={(e) => handleDrop(e, i)}
           onDragEnd={handleDragEnd}
-          className={`flex items-center gap-2 rounded-lg px-3 py-2 cursor-grab active:cursor-grabbing select-none transition-all ${
-            dragIdx === i ? "opacity-40 scale-95" : ""
-          } ${dropIdx === i && dragIdx !== i ? "ring-2 ring-primary bg-accent" : "bg-muted"}`}
+          className={`flex items-center gap-4 rounded-xl px-4 py-3 cursor-grab active:cursor-grabbing select-none transition-all ${dragIdx === i ? "opacity-40 scale-95" : ""
+            } ${dropIdx === i && dragIdx !== i ? "bg-surface-tint/10 border-surface-tint/30" : "bg-surface-container-low border-white/5"} border`}
         >
-          <GripVertical size={14} className="text-muted-foreground flex-shrink-0" strokeWidth={1.5} />
-          <span className="text-xs font-mono text-muted-foreground w-6">{i + 1}.</span>
-          <span className="text-sm font-mono text-foreground flex-1 truncate">{f.name}</span>
+          <span className="material-symbols-outlined text-outline-variant">drag_indicator</span>
+          <span className="text-xs font-mono text-outline w-6">{i + 1}.</span>
+          <span className="text-sm font-headline text-white flex-1 truncate font-medium">{f.name}</span>
+          <span className="text-[10px] font-mono text-outline-variant">{formatSize(f.size)}</span>
         </div>
       ))}
     </div>
   );
 }
 
-/* ─── Main ToolPage ───────────────────────────────────────────────────────── */
-
 export default function ToolPage() {
   const { toolId } = useParams<{ toolId: string }>();
   const navigate = useNavigate();
-  const tool = getToolById(toolId || "");
+  const tool = toolsData[toolId || ""];
 
   const [state, setState] = useState<WorkspaceState>("idle");
   const [files, setFiles] = useState<File[]>([]);
@@ -175,14 +168,12 @@ export default function ToolPage() {
   const [pageCount, setPageCount] = useState(0);
   const [processingError, setProcessingError] = useState("");
 
-  // Compress tool state
-  const [compressionLevel, setCompressionLevel] = useState<pdfTools.CompressionLevel>('max');
+  const [compressionLevel, setCompressionLevel] = useState<pdfTools.CompressionLevel>('balanced');
   const [compressProgressMsg, setCompressProgressMsg] = useState('');
   const [compressStats, setCompressStats] = useState<{ originalSize: number; compressedSize: number; savedPercent: number } | null>(null);
   const [result, setResult] = useState<Blob | Blob[] | string | null>(null);
   const [resultFilename, setResultFilename] = useState("");
 
-  // Tool-specific state
   const [selectedPages, setSelectedPages] = useState<Set<number>>(new Set());
   const [pageRotations, setPageRotations] = useState<Record<number, number>>({});
   const [pageOrder, setPageOrder] = useState<number[]>([]);
@@ -196,24 +187,19 @@ export default function ToolPage() {
   const [blankAfter, setBlankAfter] = useState("");
   const [removedMetadata, setRemovedMetadata] = useState<string[]>([]);
 
-  // Sign tool state
   const [signStep, setSignStep] = useState<"pad" | "place" | "processing" | "done">("pad");
   const [signatureDataUrl, setSignatureDataUrl] = useState("");
 
-  // Form filler state
   const [formFields, setFormFields] = useState<Array<{ name: string; type: string; options?: string[] }>>([]);
   const [formValues, setFormValues] = useState<Record<string, string>>({});
 
-  // Redact state
   const [redactions, setRedactions] = useState<pdfTools.RedactionArea[]>([]);
   const [pageImages, setPageImages] = useState<string[]>([]);
   const [redactActivePage, setRedactActivePage] = useState(0);
   const [redactProgressMsg, setRedactProgressMsg] = useState('');
 
-  // Merge preview docs
   const [mergeDocs, setMergeDocs] = useState<{ doc: PDFDoc; pages: number; fileName: string }[]>([]);
 
-  // Render page images for redact tool
   useEffect(() => {
     if (toolId !== "redact" || !pdfDoc) {
       setPageImages([]);
@@ -243,15 +229,11 @@ export default function ToolPage() {
     return () => { cancelled = true; };
   }, [toolId, pdfDoc]);
 
-  // Page title
   useEffect(() => {
-    if (tool) {
-      document.title = `${tool.name} — Ihatepdf`;
-    }
-    return () => { document.title = 'Ihatepdf'; };
+    if (tool) document.title = `${tool.title} — PDF.OS`;
+    return () => { document.title = 'PDF.OS'; };
   }, [tool]);
 
-  // Reset on tool change
   useEffect(() => {
     setState("idle");
     setFiles([]);
@@ -280,7 +262,6 @@ export default function ToolPage() {
     setProcessingError('');
   }, [toolId]);
 
-  // Load merge docs when files change for merge tool
   useEffect(() => {
     if (toolId !== "merge" || files.length === 0) {
       setMergeDocs([]);
@@ -309,7 +290,6 @@ export default function ToolPage() {
     }
     setState("loaded");
 
-    // Load PDF doc for page-based tools
     if (tool?.inputType === "single" && newFiles[0]?.type === "application/pdf") {
       try {
         const doc = await loadPdfDoc(newFiles[0]);
@@ -369,7 +349,7 @@ export default function ToolPage() {
             setCompressProgressMsg(msg);
           });
           if (compResult.compressedSize >= compResult.originalSize) {
-            setProcessingError('This PDF is already well optimized — compression did not reduce its size further. Try Maximum level for more aggressive compression.');
+            setProcessingError('This PDF is already well optimized — compression did not reduce its size further.');
           }
           setCompressStats({
             originalSize: compResult.originalSize,
@@ -380,7 +360,6 @@ export default function ToolPage() {
           setResultFilename("compressed.pdf");
           break;
         }
-          break;
         case "repair":
           output = await pdfTools.repairPdf(file);
           setResultFilename("repaired.pdf");
@@ -414,7 +393,7 @@ export default function ToolPage() {
             imgBlobs.forEach((blob, i) => {
               zip.file(`page-${String(i + 1).padStart(3, '0')}.png`, blob);
             });
-            output = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+            output = await zip.generateAsync({ type: 'blob' });
             setResultFilename(`${file.name.replace('.pdf', '')}-images.zip`);
           } else {
             output = imgBlobs[0];
@@ -426,12 +405,10 @@ export default function ToolPage() {
           output = await pdfTools.pdfToText(file);
           setResultFilename("extracted.txt");
           break;
-        case "blank-pages": {
-          const positions = blankAfter.split(",").map(s => Number(s.trim()) - 1).filter(n => !isNaN(n) && n >= 0);
-          output = await pdfTools.addBlankPages(file, positions);
-          setResultFilename("with-blanks.pdf");
+        case "pdf-to-ai":
+          output = await pdfTools.pdfToAI(file);
+          setResultFilename("ai-optimized.json");
           break;
-        }
         case "crop":
           output = await pdfTools.cropPdf(file, margins);
           setResultFilename("cropped.pdf");
@@ -439,23 +416,26 @@ export default function ToolPage() {
         case "remove-metadata": {
           const { blob, removed } = await pdfTools.removeMetadata(file);
           output = blob;
-          setRemovedMetadata(removed);
           setResultFilename("clean.pdf");
           break;
         }
-        case "pdf-to-zip":
-          output = await pdfTools.pdfToZip(file);
-          setResultFilename("pages.zip");
-          break;
         case "fill-forms":
           output = await pdfTools.fillAndFlattenForm(file, formValues);
           setResultFilename("filled.pdf");
           break;
         case "redact":
-          setState('processing');
-          setRedactProgressMsg('');
           output = await pdfTools.redactPdf(file, redactions, (msg) => setRedactProgressMsg(msg));
           setResultFilename("redacted.pdf");
+          break;
+        case "blank-pages": {
+          const positions = blankAfter.split(",").map(s => Number(s.trim()) - 1).filter(n => !isNaN(n) && n >= 0);
+          output = await pdfTools.addBlankPages(file, positions);
+          setResultFilename("with-blanks.pdf");
+          break;
+        }
+        case "pdf-to-zip":
+          output = await pdfTools.pdfToZip(file);
+          setResultFilename("pages.zip");
           break;
         default:
           setState("loaded");
@@ -474,7 +454,6 @@ export default function ToolPage() {
     position: { x: number; y: number; width: number; height: number }
   ) => {
     setState("processing");
-    setState("processing");
     try {
       const output = await pdfTools.signPdf(files[0], signatureDataUrl, pageIndex, position);
       setResult(output);
@@ -487,49 +466,23 @@ export default function ToolPage() {
     }
   };
 
-  const downloadBlob = async (blob: Blob, filename: string) => {
-    const { saveFile } = await import('@/lib/platform');
-    const mime = filename.endsWith('.zip') ? 'application/zip'
-      : filename.endsWith('.txt') ? 'text/plain'
-      : 'application/pdf';
-    const typedBlob = new Blob([blob], { type: mime });
-    await saveFile(typedBlob, filename);
-  };
-
   const handleDownload = async () => {
     if (!result) return;
-    if (typeof result === "string") {
-      const blob = new Blob([result], { type: "text/plain" });
-      downloadBlob(blob, resultFilename);
-    } else if (Array.isArray(result)) {
-      if (result.length === 1) {
-        const ext = resultFilename.endsWith('.png') ? 'png' : 'pdf';
-        downloadBlob(result[0], `page-1.${ext}`);
-        return;
-      }
-      const JSZip = (await import('jszip')).default;
-      const zip = new JSZip();
-      result.forEach((blob, i) => {
-        const pageNum = String(i + 1).padStart(3, '0');
-        const ext = resultFilename.endsWith('.png') ? 'png' : 'pdf';
-        zip.file(`page-${pageNum}.${ext}`, blob);
-      });
-      const zipBlob = await zip.generateAsync({
-        type: 'blob',
-        compression: 'DEFLATE',
-        compressionOptions: { level: 6 },
-      });
-      const baseName = files[0]?.name.replace('.pdf', '') ?? 'pages';
-      downloadBlob(zipBlob, `${baseName}-images.zip`);
-    } else {
-      downloadBlob(result, resultFilename);
-    }
+    const { saveFile } = await import('../lib/platform');
+    const filename = resultFilename;
+    const blob = result instanceof Blob
+      ? result
+      : Array.isArray(result)
+        ? new Blob(result as any, { type: 'application/pdf' })
+        : new Blob([result], { type: 'text/plain' });
+    await saveFile(blob, filename);
   };
 
   if (!tool) {
     return (
-      <div className="p-12 text-center">
-        <p className="font-mono text-muted-foreground">Tool not found</p>
+      <div className="p-12 text-center animate-fade-in-up">
+        <p className="font-headline text-on-surface-variant font-light">Mission critical tool not found.</p>
+        <button onClick={() => navigate('/')} className="mt-4 text-surface-tint underline">Return to Command Center</button>
       </div>
     );
   }
@@ -537,571 +490,276 @@ export default function ToolPage() {
   const accept = tool.inputType === "images" ? "image/png,image/jpeg" : ".pdf";
   const isSignTool = toolId === "sign";
 
-  const processingMessage = 'Processing...';
-
-  // Split range highlighting
-  const splitColors = ["#3b82f6", "#22c55e", "#f59e0b", "#ef4444", "#8b5cf6"];
+  const splitColors = ["#00dce5", "#8422dc", "#ffb4ab", "#00ebf5", "#efdbff"];
   const parsedSplitRanges = splitRanges ? pdfTools.parseSplitRanges(splitRanges) : [];
   const splitHighlightRanges = parsedSplitRanges.map((range, i) => ({
     pages: Array.from({ length: range[1] - range[0] + 1 }, (_, j) => range[0] + j),
     color: splitColors[i % splitColors.length],
   }));
 
-  // Process button label
   const processLabel = (() => {
     if (toolId === "remove-pages" && selectedPages.size > 0)
-      return `Remove ${selectedPages.size} page${selectedPages.size !== 1 ? "s" : ""}`;
-    if (toolId === "rotate") return "Apply Rotations";
-    return "Process PDF";
+      return `DELETE ${selectedPages.size} PAGES`;
+    if (toolId === "rotate") return "ROTATE PDF";
+    return "START PROCESS";
   })();
 
-  // Process button disabled state
   const processDisabled =
     state !== "loaded" ||
     (toolId === "remove-pages" && selectedPages.size === 0) ||
     (toolId === "redact" && redactions.length === 0);
 
-  // Merge page labels & combined doc for preview
-  const mergePreviewDoc = mergeDocs.length > 0 ? mergeDocs[0] : null;
-
   return (
-    <>
-    <div className="p-4 sm:p-8 lg:p-12 max-w-4xl">
-      {/* Header */}
-      <div className="mb-6 sm:mb-8">
-        <button onClick={() => navigate("/")} className="flex items-center gap-2 text-sm font-mono text-muted-foreground hover:text-foreground transition-colors mb-4">
-          <ArrowLeft size={16} strokeWidth={1.5} /> Back to tools
+    <div className="max-w-6xl mx-auto animate-fade-in-up">
+      {/* Tool Header */}
+      <div className="mb-12">
+        <button onClick={() => navigate("/")} className="px-4 py-2 rounded-full bg-white/5 text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint hover:bg-white/10 transition-all mb-8 flex items-center gap-2">
+          <span className="material-symbols-outlined text-sm">arrow_back</span>
+          Back to Tools
         </button>
-        <h1 className="font-heading text-2xl sm:text-4xl text-foreground">{tool.name}</h1>
-        <p className="text-[15px] font-mono text-muted-foreground mt-1">{tool.description}</p>
+        <div className="flex items-end gap-6">
+          <div className="w-20 h-20 bg-surface-container-high rounded-2xl flex items-center justify-center border border-surface-tint/20 group">
+            <span className="material-symbols-outlined text-4xl text-surface-tint">{tool.icon}</span>
+          </div>
+          <div>
+            <span className="font-headline text-sm font-medium tracking-[0.3em] text-surface-tint uppercase mb-2 block">Tool Operation</span>
+            <h1 className="font-headline text-5xl font-light tracking-tighter text-primary">{tool.title.split(' ')[0]} <span className="font-black">{tool.title.split(' ').slice(1).join(' ')}</span></h1>
+          </div>
+        </div>
       </div>
 
-      {/* Sign tool has a special flow */}
-      {isSignTool ? (
-        <>
+      {/* Workspace */}
+      <div className="grid grid-cols-12 gap-8">
+        <div className="col-span-12 lg:col-span-8">
           {state === "idle" && (
-            <DropZone accept={accept} multiple={false} onFiles={handleFiles} label="Drop your PDF here" />
+            <DropZone accept={accept} multiple={tool.inputType !== "single"} onFiles={handleFiles} />
           )}
 
-          {state !== "idle" && (
-            <div className="bg-card border border-border rounded-xl p-4 mb-6 card-shadow">
-              <div className="font-mono text-sm">
-                {files.map((f, i) => (
-                  <div key={i} className="flex items-center gap-3 py-1">
-                    <span className="text-foreground">{f.name}</span>
-                    <span className="text-muted-foreground">{formatSize(f.size)}</span>
-                    {pageCount > 0 && <span className="text-muted-foreground">{pageCount} pages</span>}
+          {state !== "idle" && state !== "done" && (
+            <div className="space-y-6">
+              {/* File Metadata Card */}
+              <div className="glass-card rounded-2xl p-6 border-white/5 bg-surface-container-lowest/50 flex items-center justify-between">
+                <div className="flex items-center gap-6">
+                  <div className="w-12 h-12 bg-surface-tint/10 rounded-xl flex items-center justify-center border border-surface-tint/20">
+                    <span className="material-symbols-outlined text-surface-tint">description</span>
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {state === "loaded" && signStep === "pad" && (
-            <SignaturePad onSignature={(url) => { setSignatureDataUrl(url); setSignStep("place"); }} />
-          )}
-
-          {state === "loaded" && signStep === "place" && pdfDoc && (
-            <SignaturePlacer
-              pdfDoc={pdfDoc}
-              pageCount={pageCount}
-              signatureDataUrl={signatureDataUrl}
-              onConfirm={handleSignConfirm}
-              onBack={() => setSignStep("pad")}
-            />
-          )}
-
-          {state === "processing" && (
-            <div className="bg-card border border-border rounded-xl p-8 card-shadow">
-              <p className="text-sm font-mono text-muted-foreground mb-4 text-center">Processing...</p>
-              <ProgressBar active />
-            </div>
-          )}
-
-          {state === "done" && result != null && (
-            <>
-              <SuccessState
-                originalSize={files[0]?.size}
-                resultSize={result instanceof Blob ? result.size : 0}
-                filename={resultFilename}
-                onDownload={handleDownload}
-              />
-              <div className="mt-6 text-center">
-                <button onClick={() => { setState("idle"); setFiles([]); setPdfDoc(null); setResult(null); setSignStep("pad"); setSignatureDataUrl(""); }}
-                  className="text-sm font-mono text-muted-foreground hover:text-foreground transition-colors">
-                  Process another file →
-                </button>
-              </div>
-            </>
-          )}
-        </>
-      ) : (
-        <>
-          {/* Step 1: Drop Zone */}
-          {state === "idle" && (
-            <DropZone
-              accept={accept}
-              multiple={tool.inputType !== "single"}
-              onFiles={handleFiles}
-              label={tool.inputType === "images" ? "Drop your images here" : "Drop your PDF here"}
-            />
-          )}
-
-          {/* File info */}
-          {state !== "idle" && (
-            <div className="bg-card border border-border rounded-xl p-4 mb-6 card-shadow">
-              <div className="flex items-center justify-between">
-                <div className="font-mono text-sm">
-                  {files.map((f, i) => (
-                    <div key={i} className="flex items-center gap-3 py-1">
-                      <span className="text-foreground">{f.name}</span>
-                      <span className="text-muted-foreground">{formatSize(f.size)}</span>
-                      {pageCount > 0 && files.length === 1 && (
-                        <span className="text-muted-foreground">{pageCount} pages</span>
-                      )}
-                      {(tool.inputType === "multi" || tool.inputType === "images") && (
-                        <button onClick={() => setFiles(prev => prev.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-destructive">
-                          <X size={14} strokeWidth={1.5} />
-                        </button>
-                      )}
-                    </div>
-                  ))}
+                  <div>
+                    <p className="text-white font-headline font-bold text-sm truncate max-w-xs">{files[0]?.name}</p>
+                    <p className="text-[10px] font-body text-on-surface-variant uppercase tracking-widest">{formatSize(files[0]?.size || 0)} • {pageCount || '...'} PAGES</p>
+                  </div>
                 </div>
-                {state === "loaded" && (tool.inputType === "multi" || tool.inputType === "images") && (
-                  <label className="cursor-pointer flex items-center gap-1 px-3 py-1.5 rounded-full border border-border text-xs font-mono hover:bg-accent transition-colors">
-                    <Plus size={14} strokeWidth={1.5} /> Add more
-                    <input type="file" accept={accept} multiple onChange={(e) => {
-                      const f = Array.from(e.target.files || []);
-                      if (f.length) handleFiles(f);
-                    }} className="hidden" />
-                  </label>
+                {state === "loaded" && (
+                  <button onClick={() => setState("idle")} className="w-10 h-10 rounded-full flex items-center justify-center text-outline-variant hover:bg-white/5 transition-all">
+                    <span className="material-symbols-outlined">restart_alt</span>
+                  </button>
                 )}
               </div>
-            </div>
-          )}
 
-          {/* Step 2: Tool Controls */}
-          {state === "loaded" && (
-            <div className="bg-card border border-border rounded-xl p-6 mb-6 card-shadow animate-fade-in-up">
+              {/* Main Interaction Area */}
+              {state === "loaded" && (
+                <div className="glass-card rounded-2xl p-8 border-white/5 min-h-[400px]">
+                  {/* Tool-specific UI */}
+                  {toolId === "remove-pages" && pdfDoc && (
+                    <div className="animate-fade-in-up">
+                      <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint block mb-6 px-1">Select Pages to Delete</label>
+                      <PageGrid pdfDoc={pdfDoc} pageCount={pageCount} mode="select" selectedPages={selectedPages} onSelectionChange={setSelectedPages} />
+                    </div>
+                  )}
 
-              {/* ── Remove Pages ──────────────────────────────────────────── */}
-              {toolId === "remove-pages" && pdfDoc && (
-                <div className="mb-4">
-                  <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block mb-3">
-                    Click pages to mark for removal
-                  </label>
-                  <PageGrid
-                    pdfDoc={pdfDoc}
-                    pageCount={pageCount}
-                    mode="select"
-                    selectedPages={selectedPages}
-                    onSelectionChange={setSelectedPages}
-                  />
-                  {selectedPages.size > 0 && (
-                    <p className="text-xs font-mono text-destructive mt-3">
-                      {selectedPages.size} page{selectedPages.size !== 1 ? "s" : ""} selected for removal
-                    </p>
+                  {toolId === "reorder" && pdfDoc && (
+                    <div className="animate-fade-in-up">
+                      <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint block mb-6 px-1">Drag Pages to Reorder</label>
+                      <PageGrid pdfDoc={pdfDoc} pageCount={pageCount} mode="reorder" pageOrder={pageOrder} onOrderChange={setPageOrder} />
+                    </div>
+                  )}
+
+                  {toolId === "rotate" && pdfDoc && (
+                    <div className="animate-fade-in-up">
+                      <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint block mb-6 px-1">Rotate Your Pages</label>
+                      <PageGrid pdfDoc={pdfDoc} pageCount={pageCount} mode="rotate" pageRotations={pageRotations} onRotationsChange={setPageRotations} />
+                    </div>
+                  )}
+
+                  {toolId === "split" && pdfDoc && (
+                    <div className="animate-fade-in-up">
+                      <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint block mb-6 px-1">Specify Pages to Split</label>
+                      <div className="mb-8 p-6 bg-surface-container-lowest glass-card rounded-xl border-white/5">
+                        <input value={splitRanges} onChange={(e) => setSplitRanges(e.target.value)} placeholder="E.G. 1-3, 5-7" className="w-full bg-transparent border-none text-white font-headline text-2xl placeholder:text-white/10 focus:ring-0" />
+                        <p className="text-[10px] font-body text-on-surface-variant mt-2 uppercase tracking-widest">Example: 1-3, 5-10</p>
+                      </div>
+                      <PageGrid pdfDoc={pdfDoc} pageCount={pageCount} mode="view" highlightRanges={splitHighlightRanges} />
+                    </div>
+                  )}
+
+                  {toolId === "watermark" && pdfDoc && (
+                    <div className="animate-fade-in-up">
+                      <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint block mb-6 px-1">Customize Your Watermark</label>
+                      <WatermarkPreview pdfDoc={pdfDoc} text={watermarkText} opacity={watermarkOpacity} />
+                    </div>
+                  )}
+
+                  {toolId === "redact" && pdfDoc && pageImages.length > 0 && (
+                    <div className="space-y-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-2">
+                          <button onClick={() => setRedactActivePage(Math.max(0, redactActivePage - 1))} disabled={redactActivePage === 0} className="w-8 h-8 rounded-full border border-white/5 flex items-center justify-center hover:bg-white/5 disabled:opacity-30">
+                            <span className="material-symbols-outlined text-sm">chevron_left</span>
+                          </button>
+                          <span className="text-[10px] font-body text-on-surface-variant uppercase tracking-widest">Page {redactActivePage + 1} / {pageImages.length}</span>
+                          <button onClick={() => setRedactActivePage(Math.min(pageImages.length - 1, redactActivePage + 1))} disabled={redactActivePage === pageImages.length - 1} className="w-8 h-8 rounded-full border border-white/5 flex items-center justify-center hover:bg-white/5 disabled:opacity-30">
+                            <span className="material-symbols-outlined text-sm">chevron_right</span>
+                          </button>
+                        </div>
+                        <button onClick={() => setRedactions([])} className="text-[10px] font-headline font-bold uppercase tracking-widest text-error/60 hover:text-error transition-colors">Clear All Selections</button>
+                      </div>
+                      <RedactionCanvas
+                        pageImageUrl={pageImages[redactActivePage]}
+                        pageIndex={redactActivePage}
+                        redactions={redactions}
+                        onAdd={(r) => setRedactions([...redactions, r])}
+                        onClear={(idx) => setRedactions(redactions.filter(r => r.page !== idx))}
+                      />
+                    </div>
+                  )}
+
+                  {toolId === "sign" && signStep === "pad" && (
+                    <SignaturePad onSignature={(url) => { setSignatureDataUrl(url); setSignStep("place"); }} />
+                  )}
+                  {toolId === "sign" && signStep === "place" && pdfDoc && (
+                    <SignaturePlacer pdfDoc={pdfDoc} pageCount={pageCount} signatureDataUrl={signatureDataUrl} onConfirm={handleSignConfirm} onBack={() => setSignStep("pad")} />
+                  )}
+
+                  {toolId === "merge" && mergeDocs.length > 0 && (
+                    <div className="animate-fade-in-up">
+                      <MergeFileOrder files={files} onReorder={setFiles} />
+                      <div className="mt-8 flex items-center gap-4 p-4 bg-surface-tint/5 rounded-xl border border-surface-tint/10">
+                        <span className="material-symbols-outlined text-surface-tint">info</span>
+                        <p className="text-xs font-body text-surface-tint">Combining {files.length} files into a single {mergeDocs.reduce((a, b) => a + b.pages, 0)} page PDF.</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {toolId === "blank-pages" && pdfDoc && (
+                    <div className="animate-fade-in-up">
+                      <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint block mb-6 px-1">Where to add blank pages?</label>
+                      <div className="mb-8 p-6 bg-surface-container-lowest glass-card rounded-xl border-white/5">
+                        <input value={blankAfter} onChange={(e) => setBlankAfter(e.target.value)} placeholder="E.G. 1, 3, 5" className="w-full bg-transparent border-none text-white font-headline text-2xl placeholder:text-white/10 focus:ring-0" />
+                        <p className="text-[10px] font-body text-on-surface-variant mt-2 uppercase tracking-widest">Add a blank page after these page numbers</p>
+                      </div>
+                      <PageGrid pdfDoc={pdfDoc} pageCount={pageCount} mode="view" />
+                    </div>
+                  )}
+
+                  {toolId === "fill-forms" && (
+                    <div className="animate-fade-in-up">
+                      <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint block mb-8 px-1">Fill in the fields below</label>
+                      <FormFiller fields={formFields} onChange={setFormValues} />
+                    </div>
+                  )}
+
+                  {/* Standard Loaded Generic View */}
+                  {state === "loaded" && !["remove-pages", "reorder", "rotate", "split", "watermark", "redact", "sign", "merge", "fill-forms", "blank-pages"].includes(toolId) && (
+                    <div className="flex flex-col items-center justify-center h-[300px] text-center">
+                      <span className="material-symbols-outlined text-6xl text-white/5 mb-6">ready_to_launch</span>
+                      <p className="text-white font-headline text-xl font-light mb-2 uppercase tracking-widest">File Ready</p>
+                      <p className="text-on-surface-variant text-sm font-light max-w-xs mx-auto">Click "START PROCESS" below to begin.</p>
+                    </div>
                   )}
                 </div>
               )}
 
-              {/* ── Reorder Pages ─────────────────────────────────────────── */}
-              {toolId === "reorder" && pdfDoc && (
-                <div className="mb-4">
-                  <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block mb-3">
-                    Drag pages to reorder
-                  </label>
-                  <PageGrid
-                    pdfDoc={pdfDoc}
-                    pageCount={pageCount}
-                    mode="reorder"
-                    pageOrder={pageOrder}
-                    onOrderChange={setPageOrder}
-                  />
+              {state === "processing" && (
+                <div className="glass-card rounded-2xl p-12 border-white/5 min-h-[400px] flex flex-col items-center justify-center text-center animate-pulse">
+                  <div className="w-24 h-24 bg-surface-tint/10 rounded-full flex items-center justify-center mb-8 border border-surface-tint/20 animate-spin-slow">
+                    <span className="material-symbols-outlined text-5xl text-surface-tint">automation</span>
+                  </div>
+                  <h3 className="font-headline text-3xl text-white mb-2 font-black tracking-tighter uppercase">Processing</h3>
+                  <p className="text-sm font-body text-surface-tint font-bold tracking-[0.3em] uppercase mb-10">{compressProgressMsg || redactProgressMsg || 'PLEASE WAIT'}</p>
+                  <div className="w-full max-w-md mx-auto">
+                    <ProgressBar active />
+                  </div>
                 </div>
               )}
+            </div>
+          )}
 
-              {/* ── Rotate Pages ──────────────────────────────────────────── */}
-              {toolId === "rotate" && pdfDoc && (
-                <div className="mb-4">
-                  <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block mb-3">
-                    Click rotation buttons below each page
-                  </label>
-                  <PageGrid
-                    pdfDoc={pdfDoc}
-                    pageCount={pageCount}
-                    mode="rotate"
-                    pageRotations={pageRotations}
-                    onRotationsChange={setPageRotations}
-                  />
-                </div>
-              )}
+          {state === "done" && (
+            <SuccessState originalSize={files[0]?.size} resultSize={result instanceof Blob ? result.size : 0} filename={resultFilename} onDownload={handleDownload} />
+          )}
+        </div>
 
-              {/* ── Split PDF ─────────────────────────────────────────────── */}
-              {toolId === "split" && pdfDoc && (
-                <div className="mb-4">
-                  <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block mb-3">
-                    Page overview
-                  </label>
-                  <PageGrid
-                    pdfDoc={pdfDoc}
-                    pageCount={pageCount}
-                    mode="view"
-                    highlightRanges={splitHighlightRanges.length > 0 ? splitHighlightRanges : undefined}
-                  />
-                  <div className="mt-4">
-                    <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block mb-2">
-                      Page ranges (e.g. 1-3, 5-7, 10)
-                    </label>
-                    <input
-                      value={splitRanges}
-                      onChange={(e) => setSplitRanges(e.target.value)}
-                      placeholder="1-3, 5-7"
-                      className="w-full px-4 py-2 rounded-lg border border-border bg-background text-sm font-mono focus:outline-none focus:ring-1 focus:ring-ring"
-                    />
-                    {splitHighlightRanges.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {splitHighlightRanges.map((r, i) => (
-                          <span key={i} className="text-[10px] font-mono px-2 py-0.5 rounded-full border" style={{ borderColor: r.color, color: r.color }}>
-                            Part {i + 1}: pages {parsedSplitRanges[i][0]}–{parsedSplitRanges[i][1]}
-                          </span>
-                        ))}
+        {/* Sidebar Controls */}
+        <div className="col-span-12 lg:col-span-4 space-y-8">
+          {state === "loaded" && (
+            <div className="space-y-8 animate-fade-in-up">
+              <div className="glass-card rounded-2xl p-8 border-white/5 bg-surface-container-low">
+                <h4 className="font-headline text-[10px] font-bold uppercase tracking-widest text-surface-tint mb-8">Tool Settings</h4>
+
+                {/* Tool Specific Controls in Sidebar */}
+                {toolId === "compress" && (
+                  <div className="space-y-6">
+                    <label className="text-xs font-headline font-bold text-white uppercase tracking-widest">Select Intensity</label>
+                    <div className="grid grid-cols-1 gap-3">
+                      {(['lossless', 'balanced', 'max'] as pdfTools.CompressionLevel[]).map(l => (
+                        <button key={l} onClick={() => setCompressionLevel(l)} className={`px-6 py-4 rounded-xl font-headline font-black text-xs tracking-widest uppercase transition-all border ${compressionLevel === l ? 'bg-surface-tint text-surface border-surface-tint' : 'border-white/5 text-on-surface-variant hover:bg-white/5'}`}>
+                          {l === 'lossless' ? 'Lossless (Quality)' : l === 'balanced' ? 'Balanced (Rec)' : 'Maximum (Power)'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {["protect", "unlock"].includes(toolId) && (
+                  <div className="space-y-6">
+                    <div className="space-y-3">
+                      <label className="text-[10px] font-headline font-bold text-white uppercase tracking-widest">New Password</label>
+                      <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-surface-container-lowest border border-white/5 rounded-xl px-4 py-3 text-white font-headline text-sm focus:ring-1 focus:ring-surface-tint transition-all" />
+                    </div>
+                    {toolId === "protect" && (
+                      <div className="space-y-3">
+                        <label className="text-[10px] font-headline font-bold text-white uppercase tracking-widest">Confirm Password</label>
+                        <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="w-full bg-surface-container-lowest border border-white/5 rounded-xl px-4 py-3 text-white font-headline text-sm focus:ring-1 focus:ring-surface-tint transition-all" />
                       </div>
                     )}
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* ── Watermark ─────────────────────────────────────────────── */}
-              {toolId === "watermark" && (
-                <div className="space-y-4">
-                  {pdfDoc && (
-                    <WatermarkPreview pdfDoc={pdfDoc} text={watermarkText} opacity={watermarkOpacity} />
-                  )}
-                  <div>
-                    <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block mb-2">Watermark Text</label>
-                    <input value={watermarkText} onChange={(e) => setWatermarkText(e.target.value)}
-                      className="w-full px-4 py-2 rounded-lg border border-border bg-background text-sm font-mono focus:outline-none focus:ring-1 focus:ring-ring"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block mb-2">
-                      Opacity: {Math.round(watermarkOpacity * 100)}%
-                    </label>
-                    <input type="range" min="0.05" max="1" step="0.05" value={watermarkOpacity}
-                      onChange={(e) => setWatermarkOpacity(Number(e.target.value))}
-                      className="w-full"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* ── Crop ──────────────────────────────────────────────────── */}
-              {toolId === "crop" && pdfDoc && (
-                <CropPreview pdfDoc={pdfDoc} pageCount={pageCount} margins={margins} onMarginsChange={setMargins} />
-              )}
-
-              {/* ── Merge preview ─────────────────────────────────────────── */}
-              {toolId === "merge" && mergeDocs.length > 0 && (
-                <div className="mb-4">
-                  <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block mb-3">
-                    Merged page preview
-                  </label>
-                  <div className="space-y-4">
-                    {mergeDocs.map((md, fileIdx) => (
-                      <div key={fileIdx}>
-                        <p className="text-[10px] font-mono text-muted-foreground mb-2">
-                          File {fileIdx + 1}: {md.fileName} ({md.pages} pages)
-                        </p>
-                        <PageGrid
-                          pdfDoc={md.doc}
-                          pageCount={md.pages}
-                          mode="view"
-                          thumbnailWidth={110}
-                          horizontal
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* ── Merge file order (drag & drop) ────────────────────────── */}
-              {(toolId === "merge" || toolId === "images-to-pdf") && files.length > 1 && (
-                <MergeFileOrder files={files} onReorder={setFiles} />
-              )}
-
-              {/* Password tools */}
-              {(toolId === "protect" || toolId === "unlock") && (
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block mb-2">Password</label>
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-                      className="w-full px-4 py-2 rounded-lg border border-border bg-background text-sm font-mono focus:outline-none focus:ring-1 focus:ring-ring"
-                    />
-                  </div>
-                  {toolId === "protect" && (
-                    <>
-                      <div>
-                        <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block mb-2">Confirm Password</label>
-                        <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
-                          className="w-full px-4 py-2 rounded-lg border border-border bg-background text-sm font-mono focus:outline-none focus:ring-1 focus:ring-ring"
-                        />
-                        {password && confirmPassword && password !== confirmPassword && (
-                          <p className="text-xs font-mono text-destructive mt-1">Passwords don't match</p>
-                        )}
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="text-xs font-mono text-muted-foreground uppercase tracking-wide">
-                          Owner Password <span className="normal-case">(optional — defaults to same)</span>
-                        </label>
-                        <input
-                          type="password"
-                          placeholder="Leave blank to use same password"
-                          value={ownerPassword}
-                          onChange={(e) => setOwnerPassword(e.target.value)}
-                          className="w-full px-4 py-2 rounded-lg border border-border bg-background text-sm font-mono focus:outline-none focus:ring-1 focus:ring-ring"
-                        />
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-
-              {/* Compress info */}
-              {toolId === "compress" && (
-                <div className="space-y-4">
-                  <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block">
-                    Compression Level
-                  </label>
-                  <div className="flex gap-2">
-                    {(['lossless', 'balanced', 'max'] as pdfTools.CompressionLevel[]).map(l => (
-                      <button
-                        key={l}
-                        onClick={() => setCompressionLevel(l)}
-                        className={`flex-1 py-2.5 px-3 rounded-xl border text-xs font-mono capitalize transition-all ${
-                          compressionLevel === l
-                            ? 'border-foreground bg-foreground text-background'
-                            : 'border-border bg-card text-muted-foreground hover:border-foreground'
-                        }`}
-                      >
-                        {l === 'lossless' && '🔒 Lossless'}
-                        {l === 'balanced' && '⚖️ Balanced'}
-                        {l === 'max' && '🗜️ Maximum'}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="text-xs font-mono text-muted-foreground">
-                    {compressionLevel === 'lossless' && 'High quality — printer-optimized, mild compression'}
-                    {compressionLevel === 'balanced' && 'Recommended — eBook quality, great compression'}
-                    {compressionLevel === 'max' && 'Smallest file — screen quality, aggressive compression'}
-                  </p>
-                </div>
-              )}
-
-              {/* Blank pages */}
-              {toolId === "blank-pages" && (
-                <div>
-                  <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block mb-2">
-                    Insert blank page after page numbers (comma separated)
-                  </label>
-                  <input value={blankAfter} onChange={(e) => setBlankAfter(e.target.value)} placeholder="1, 3, 5"
-                    className="w-full px-4 py-2 rounded-lg border border-border bg-background text-sm font-mono focus:outline-none focus:ring-1 focus:ring-ring"
-                  />
-                </div>
-              )}
-
-              {/* Fill & Flatten Forms */}
-              {toolId === "fill-forms" && (
-                <FormFiller fields={formFields} onChange={setFormValues} />
-              )}
-
-              {/* Redact */}
-              {toolId === "redact" && pageImages.length > 0 && (
-                <div>
-                  <div className="rounded-xl border border-border bg-card p-4 mb-4 flex gap-3 items-start">
-                    <span className="text-lg">🔒</span>
-                    <div>
-                      <p className="text-sm font-mono font-medium text-foreground">True content redaction — powered by MuPDF</p>
-                      <p className="text-xs font-mono text-muted-foreground mt-1">
-                        Marked content is permanently removed from the PDF. Text outside redacted areas remains fully selectable and searchable.
-                      </p>
+                {toolId === "watermark" && (
+                  <div className="space-y-6">
+                    <div className="space-y-3">
+                      <label className="text-[10px] font-headline font-bold text-white uppercase tracking-widest">Watermark Text</label>
+                      <input value={watermarkText} onChange={(e) => setWatermarkText(e.target.value)} className="w-full bg-surface-container-lowest border border-white/5 rounded-xl px-4 py-3 text-white font-headline text-sm focus:ring-1 focus:ring-surface-tint transition-all" />
+                    </div>
+                    <div className="space-y-3">
+                      <label className="text-[10px] font-headline font-bold text-white uppercase tracking-widest">Transparency</label>
+                      <input type="range" min="0.05" max="1" step="0.05" value={watermarkOpacity} onChange={(e) => setWatermarkOpacity(Number(e.target.value))} className="w-full accent-surface-tint h-1.5" />
                     </div>
                   </div>
-                  {/* Page selector */}
-                  <div className="flex flex-wrap gap-1 mb-4">
-                    {pageImages.map((_, i) => (
-                      <button
-                        key={i}
-                        onClick={() => setRedactActivePage(i)}
-                        className={`w-8 h-8 rounded-lg text-xs font-mono border transition-colors ${
-                          redactActivePage === i ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:border-foreground"
-                        }`}
-                      >
-                        {i + 1}
-                      </button>
-                    ))}
-                  </div>
-                  <RedactionCanvas
-                    pageImageUrl={pageImages[redactActivePage]}
-                    pageIndex={redactActivePage}
-                    redactions={redactions}
-                    onAdd={(area) => setRedactions(prev => [...prev, area])}
-                    onClear={(pi) => setRedactions(prev => prev.filter(r => r.page !== pi))}
-                  />
-                  {/* Summary */}
-                  {redactions.length > 0 && (
-                    <div className="mt-3 flex items-center justify-between">
-                      <span className="text-xs font-mono text-muted-foreground">
-                        {redactions.length} redaction{redactions.length > 1 ? 's' : ''} across {new Set(redactions.map(r => r.page)).size} page{new Set(redactions.map(r => r.page)).size > 1 ? 's' : ''}
-                      </span>
-                      <button onClick={() => setRedactions([])} className="text-xs font-mono text-destructive hover:text-destructive/80 transition-colors">
-                        Clear all
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
+                )}
 
-              {/* Process button */}
-              <div className="mt-6">
-                <button
-                  onClick={handleProcess}
-                  disabled={processDisabled}
-                  className="inline-flex items-center gap-2 px-8 py-3 rounded-full bg-primary text-primary-foreground font-mono text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-40 disabled:pointer-events-none"
-                >
-                  <Zap size={16} strokeWidth={1.5} />
-                  {processLabel}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Processing */}
-          {state === "processing" && (
-            <div className="bg-card border border-border rounded-xl p-8 card-shadow">
-              {toolId === "compress" ? (
-                <>
-                  <p className="text-sm font-mono text-muted-foreground mb-4 text-center">
-                    {compressProgressMsg || 'Starting...'}
-                  </p>
-                  <ProgressBar active />
-                  {compressProgressMsg === 'Loading Ghostscript engine...' && (
-                    <p className="text-[10px] font-mono text-muted-foreground text-center mt-3">
-                      First run downloads ~18MB engine. Subsequent runs are instant.
-                    </p>
-                  )}
-                </>
-              ) : toolId === "redact" ? (
-                <>
-                  <p className="text-sm font-mono text-muted-foreground mb-4 text-center">
-                    {redactProgressMsg || 'Starting...'}
-                  </p>
-                  <ProgressBar active />
-                  {redactProgressMsg === 'Loading MuPDF engine...' && (
-                    <p className="text-[10px] font-mono text-muted-foreground text-center mt-3">
-                      First run downloads ~25MB engine. Subsequent runs are instant.
-                    </p>
-                  )}
-                </>
-              ) : (
-                <>
-                  <p className="text-sm font-mono text-muted-foreground mb-4 text-center">
-                    {processingMessage}
-                  </p>
-                  <ProgressBar active />
-                </>
-              )}
-            </div>
-          )}
-
-          {/* Done */}
-          {state === "done" && result != null && (
-            <>
-              {typeof result === "string" ? (
-                <div className="bg-card border border-border rounded-xl p-6 card-shadow animate-fade-in-up">
-                  <h3 className="font-heading text-xl mb-4 text-card-foreground">Extracted Text</h3>
-                  <pre className="text-xs font-mono text-muted-foreground bg-muted p-4 rounded-lg overflow-auto max-h-96 whitespace-pre-wrap">
-                    {result}
-                  </pre>
-                  <button onClick={handleDownload}
-                    className="mt-4 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-primary-foreground font-mono text-sm font-medium hover:opacity-90 transition-opacity">
-                    Download as .txt
+                <div className="pt-8 border-t border-white/5 mt-8">
+                  <button onClick={handleProcess} disabled={processDisabled} className="w-full bg-primary-container text-on-primary-container p-4 rounded-xl font-headline font-black text-sm tracking-widest uppercase transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-30 disabled:grayscale shadow-[0_0_40px_rgba(0,235,245,0.2)]">
+                    {processLabel}
                   </button>
+                  <p className="text-[10px] text-center mt-4 text-on-surface-variant font-body uppercase tracking-widest">Your files never leave your computer</p>
                 </div>
-              ) : (
-                <SuccessState
-                  originalSize={files[0]?.size}
-                  resultSize={Array.isArray(result) ? result.reduce((s, b) => s + b.size, 0) : result.size}
-                  filename={resultFilename}
-                  onDownload={handleDownload}
-              />
-              )}
-
-              {/* Compress stats */}
-              {toolId === 'compress' && compressStats && (
-                <div className="bg-card border border-border rounded-xl p-6 mt-4 card-shadow animate-fade-in-up">
-                  <div className="grid grid-cols-3 gap-4 text-center">
-                    <div>
-                      <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Original</p>
-                      <p className="text-lg font-mono font-semibold text-foreground">{(compressStats.originalSize / 1024 / 1024).toFixed(2)} MB</p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Compressed</p>
-                      <p className="text-lg font-mono font-semibold text-foreground">{(compressStats.compressedSize / 1024 / 1024).toFixed(2)} MB</p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Saved</p>
-                      <p className="text-lg font-mono font-semibold text-primary">{compressStats.savedPercent.toFixed(1)}%</p>
-                    </div>
-                  </div>
-                  {processingError && (
-                    <p className="text-xs font-mono text-yellow-600 dark:text-yellow-400 mt-3 text-center">{processingError}</p>
-                  )}
-                </div>
-              )}
-
-              {toolId === 'pdf-to-images' && Array.isArray(result) && result.length > 1 && (
-                <p className="text-xs font-mono text-muted-foreground text-center mt-2">
-                  {result.length} pages bundled into one ZIP file
-                </p>
-              )}
-
-              {/* Removed metadata display */}
-              {toolId === 'remove-metadata' && removedMetadata.length > 0 && (
-                <div className="bg-card border border-border rounded-xl p-6 mt-4 card-shadow animate-fade-in-up">
-                  <h4 className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-3">Removed fields</h4>
-                  <div className="space-y-1">
-                    {removedMetadata.map((item, i) => (
-                      <div key={i} className="text-sm font-mono text-foreground flex items-center gap-2">
-                        <span className="text-destructive">✕</span>
-                        {item}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {toolId === 'remove-metadata' && removedMetadata.length === 0 && state === 'done' && (
-                <div className="bg-card border border-border rounded-xl p-6 mt-4 card-shadow animate-fade-in-up">
-                  <p className="text-sm font-mono text-muted-foreground">
-                    No metadata found — this PDF was already clean.
-                  </p>
-                </div>
-              )}
-
-              <div className="mt-6 text-center">
-                <button onClick={() => { setState("idle"); setFiles([]); setPdfDoc(null); setResult(null); }}
-                  className="text-sm font-mono text-muted-foreground hover:text-foreground transition-colors">
-                  Process another file →
-                </button>
               </div>
-            </>
-          )}
-        </>
-      )}
-    </div>
 
-    </>
+              <div className="glass-card rounded-2xl p-8 border-white/5 bg-surface-container-lowest/30">
+                <div className="flex justify-between items-center mb-6">
+                  <h4 className="font-headline text-[10px] font-bold uppercase tracking-widest text-surface-tint">System Integrity</h4>
+                  <span className="material-symbols-outlined text-surface-tint text-sm">enhanced_encryption</span>
+                </div>
+                <p className="text-xs font-body text-on-surface-variant font-light leading-relaxed mb-4">Your files are processed locally. No document data is ever uploaded to our servers, ensuring absolute privacy and security.</p>
+                <div className="flex gap-2">
+                  <span className="w-2 h-2 bg-surface-tint rounded-full animate-ping"></span>
+                  <span className="text-[10px] font-body text-surface-tint uppercase tracking-widest">Secure & Private</span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

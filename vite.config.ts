@@ -17,8 +17,11 @@ export default defineConfig(({ mode }) => ({
       overlay: false,
     },
   },
+  worker: {
+    format: "es",
+  },
   build: {
-    target: ['es2021', 'chrome100'],
+    target: 'esnext',
     minify: 'esbuild',
     sourcemap: false,
     outDir: 'dist',

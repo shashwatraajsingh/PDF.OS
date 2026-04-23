@@ -14,26 +14,34 @@ export interface Tool {
 }
 
 export const tools: Tool[] = [
-  { id: 'merge', name: 'Merge PDF', title: 'Merge PDF', description: 'Combine multiple PDF files into one document', category: 'organize', icon: 'Layers', inputType: 'multi', inputLabel: 'Multiple PDFs', outputLabel: 'Single PDF' },
-  { id: 'split', name: 'Split PDF', title: 'Split PDF', description: 'Split a PDF into multiple documents by page ranges', category: 'organize', icon: 'Scissors', inputType: 'single', inputLabel: 'Single PDF', outputLabel: 'Multiple PDFs' },
-  { id: 'remove-pages', name: 'Remove Pages', title: 'Remove Pages', description: 'Remove specific pages from a PDF document', category: 'organize', icon: 'Trash2', inputType: 'single', inputLabel: 'Single PDF', outputLabel: 'Single PDF', pipelineCompatible: true },
-  { id: 'reorder', name: 'Reorder Pages', title: 'Reorder Pages', description: 'Rearrange pages in any order you want', category: 'organize', icon: 'ArrowUpDown', inputType: 'single', inputLabel: 'Single PDF', outputLabel: 'Single PDF' },
-  { id: 'rotate', name: 'Rotate PDF', title: 'Rotate PDF', description: 'Rotate pages by 90°, 180°, or 270° degrees', category: 'organize', icon: 'RotateCw', inputType: 'single', inputLabel: 'Single PDF', outputLabel: 'Single PDF', pipelineCompatible: true },
-  { id: 'pdf-to-images', name: 'PDF to Images', title: 'PDF to Images', description: 'Convert each page of a PDF to PNG images', category: 'convert', icon: 'Image', inputType: 'single', inputLabel: 'Single PDF', outputLabel: 'PNG Images' },
-  { id: 'images-to-pdf', name: 'Images to PDF', title: 'Images to PDF', description: 'Convert multiple images into a single PDF', category: 'convert', icon: 'FileImage', inputType: 'images', inputLabel: 'Multiple Images', outputLabel: 'Single PDF' },
-  { id: 'pdf-to-text', name: 'PDF to Text', title: 'PDF to Text', description: 'Extract all text content from a PDF', category: 'convert', icon: 'FileText', inputType: 'single', inputLabel: 'Single PDF', outputLabel: 'Text File' },
-  { id: 'compress', name: 'Compress PDF', title: 'Compress PDF', description: 'Reduce PDF file size with three compression levels — lossless, balanced, or maximum.', category: 'optimize', icon: 'Minimize2', inputType: 'single', inputLabel: 'Single PDF', outputLabel: 'Smaller PDF', pipelineCompatible: true },
-  { id: 'repair', name: 'Repair PDF', title: 'Repair PDF', description: 'Re-parse and re-save a potentially corrupted PDF', category: 'optimize', icon: 'Wrench', inputType: 'single', inputLabel: 'Single PDF', outputLabel: 'Repaired PDF', pipelineCompatible: true },
-  { id: 'protect', name: 'Protect PDF', title: 'Protect PDF', description: 'Add password encryption to your PDF', category: 'security', icon: 'Lock', inputType: 'single', inputLabel: 'Single PDF', outputLabel: 'Protected PDF', pipelineCompatible: true },
-  { id: 'unlock', name: 'Unlock PDF', title: 'Unlock PDF', description: 'Remove password protection from a PDF', category: 'security', icon: 'Unlock', inputType: 'single', inputLabel: 'Protected PDF', outputLabel: 'Unlocked PDF' },
-  { id: 'watermark', name: 'Watermark PDF', title: 'Watermark PDF', description: 'Add a text watermark across all pages', category: 'security', icon: 'Droplets', inputType: 'single', inputLabel: 'Single PDF', outputLabel: 'Watermarked PDF', pipelineCompatible: true },
-  { id: 'remove-metadata', name: 'Remove Metadata', title: 'Remove Metadata', description: 'Strip author, software, dates and hidden info from your PDF before sharing.', category: 'security', icon: 'EyeOff', inputType: 'single', inputLabel: 'PDF file', outputLabel: 'Clean PDF', pipelineCompatible: true },
-  { id: 'page-numbers', name: 'Add Page Numbers', title: 'Add Page Numbers', description: 'Add page numbers to the bottom of each page', category: 'edit', icon: 'Hash', inputType: 'single', inputLabel: 'Single PDF', outputLabel: 'Numbered PDF', pipelineCompatible: true },
-  { id: 'crop', name: 'Crop PDF', title: 'Crop PDF', description: 'Adjust margins and crop area of PDF pages', category: 'edit', icon: 'Crop', inputType: 'single', inputLabel: 'Single PDF', outputLabel: 'Cropped PDF', pipelineCompatible: true },
-  { id: 'sign', name: 'Sign PDF', title: 'Sign PDF', description: 'Draw or type your signature and place it on any page of your PDF.', category: 'edit', icon: 'PenTool', inputType: 'single', inputLabel: 'PDF file', outputLabel: 'Signed PDF' },
-  { id: 'fill-forms', name: 'Fill & Flatten Forms', title: 'Fill Forms', description: 'Fill in PDF form fields and flatten them into a permanent static document.', category: 'edit', icon: 'ClipboardList', inputType: 'single', inputLabel: 'PDF with form fields', outputLabel: 'Filled PDF' },
-  { id: 'redact', name: 'Redact PDF', title: 'Redact PDF', description: 'Permanently black out sensitive text and images before sharing.', category: 'edit', icon: 'EyeOff', inputType: 'single', inputLabel: 'PDF file', outputLabel: 'Redacted PDF' },
-  { id: 'pdf-to-zip', name: 'PDF to ZIP', title: 'PDF to ZIP', description: 'Convert every page to a PNG image and download them all as a single ZIP file.', category: 'convert', icon: 'Archive', inputType: 'single', inputLabel: 'PDF file', outputLabel: 'ZIP of images' },
+  // Popular/Essential Tools First
+  { id: 'merge', name: 'Merge Files', title: 'Merge Files', description: 'Combine multiple PDFs into one single document quickly and easily.', category: 'organize', icon: 'layers', inputType: 'multi', inputLabel: 'Drop Files', outputLabel: 'Merged PDF' },
+  { id: 'compress', name: 'Shrink Size', title: 'Shrink Size', description: 'Reduce the file size of your PDF without losing too much quality.', category: 'optimize', icon: 'compress', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'Compressed PDF', pipelineCompatible: true },
+  { id: 'split', name: 'Split PDF', title: 'Split PDF', description: 'Break one PDF into multiple files or extract specific pages.', category: 'organize', icon: 'call_split', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'Split Pages' },
+  { id: 'protect', name: 'Lock PDF', title: 'Lock PDF', description: 'Add a password to your document to keep your sensitive info safe.', category: 'security', icon: 'lock', inputType: 'single', inputLabel: 'Secure PDF', outputLabel: 'Protected PDF', pipelineCompatible: true },
+
+  // Organization Tools
+  { id: 'remove-pages', name: 'Delete Pages', title: 'Delete Pages', description: 'Remove unwanted pages from your document in just a few clicks.', category: 'organize', icon: 'delete', inputType: 'single', inputLabel: 'Target PDF', outputLabel: 'Cleaned PDF', pipelineCompatible: true },
+  { id: 'reorder', name: 'Rearrange Pages', title: 'Rearrange Pages', description: 'Change the order of pages to get your document just right.', category: 'organize', icon: 'reorder', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'Sorted PDF' },
+  { id: 'rotate', name: 'Rotate PDF', title: 'Rotate PDF', description: 'Flip your pages horizontally or vertically if they are upside down.', category: 'organize', icon: 'rotate_right', inputType: 'single', inputLabel: 'Input PDF', outputLabel: 'Rotated PDF', pipelineCompatible: true },
+
+  // Conversion Tools
+  { id: 'pdf-to-images', name: 'PDF to Image', title: 'PDF to Image', description: 'Turn your PDF pages into high-quality JPEG or PNG images.', category: 'convert', icon: 'image', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'Images' },
+  { id: 'images-to-pdf', name: 'Images to PDF', title: 'Images to PDF', description: 'Convert your photos and pictures into a single, neat PDF file.', category: 'convert', icon: 'add_photo_alternate', inputType: 'images', inputLabel: 'Drop Images', outputLabel: 'New PDF' },
+  { id: 'pdf-to-ai', name: 'PDF to AI', title: 'PDF to AI', description: 'Extract and format PDF text into LLM-optimized JSON for better AI processing.', category: 'convert', icon: 'smart_toy', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'JSON File' },
+  { id: 'pdf-to-text', name: 'PDF to Text', title: 'PDF to Text', description: 'Copy the text out of your PDF to use it in other programs.', category: 'convert', icon: 'short_text', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'Text File' },
+  { id: 'pdf-to-zip', name: 'PDF to ZIP', title: 'PDF to ZIP', description: 'Package your PDF pages into a compressed ZIP folder.', category: 'convert', icon: 'archive', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'ZIP File' },
+
+  // Security & Editing
+  { id: 'unlock', name: 'Unlock PDF', title: 'Unlock PDF', description: 'Remove passwords from PDFs so you can open them anytime.', category: 'security', icon: 'lock_open', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'Unlocked PDF' },
+  { id: 'watermark', name: 'Add Watermark', title: 'Add Watermark', description: 'Stamp your name or company logo on every page for branding.', category: 'security', icon: 'branding_watermark', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'Branded PDF', pipelineCompatible: true },
+  { id: 'remove-metadata', name: 'Clean Data', title: 'Clean Data', description: 'Wipe hidden info like author name and creation date from your file.', category: 'security', icon: 'visibility_off', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'Cleaned PDF', pipelineCompatible: true },
+  { id: 'page-numbers', name: 'Add Numbers', title: 'Add Numbers', description: 'Number your pages automatically at the bottom or top.', category: 'edit', icon: 'format_list_numbered', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'Numbered PDF', pipelineCompatible: true },
+  { id: 'crop', name: 'Crop PDF', title: 'Crop PDF', description: 'Trim the edges of your pages to remove white space or margins.', category: 'edit', icon: 'crop', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'Cropped PDF', pipelineCompatible: true },
+  { id: 'sign', name: 'Sign Document', title: 'Sign Document', description: 'Draw or upload your signature to sign your PDFs digitally.', category: 'edit', icon: 'draw', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'Signed PDF' },
+  { id: 'fill-forms', name: 'Fill Forms', title: 'Fill Forms', description: 'Type directly into PDF forms and save them permanently.', category: 'edit', icon: 'edit_square', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'Filled PDF' },
+  { id: 'redact', name: 'Black Out', title: 'Black Out', description: 'Permanently hide sensitive info by drawing black boxes over it.', category: 'edit', icon: 'ink_eraser', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'Redacted PDF' },
+  { id: 'repair', name: 'Fix PDF', title: 'Fix PDF', description: 'Try to recover data from broken or corrupted PDF files.', category: 'optimize', icon: 'build', inputType: 'single', inputLabel: 'Select PDF', outputLabel: 'Repaired PDF', pipelineCompatible: true },
 ];
 
 export const toolsData: Record<string, Tool> = tools.reduce((acc, tool) => {
@@ -44,11 +52,11 @@ export const toolsData: Record<string, Tool> = tools.reduce((acc, tool) => {
 export const pipelineTools = tools.filter(t => t.pipelineCompatible);
 
 export const categories: { id: ToolCategory; label: string; icon: string }[] = [
-  { id: 'organize', label: 'Organize', icon: 'FolderOpen' },
-  { id: 'convert', label: 'Convert', icon: 'RefreshCw' },
-  { id: 'optimize', label: 'Optimize', icon: 'Zap' },
-  { id: 'security', label: 'Security', icon: 'Shield' },
-  { id: 'edit', label: 'Edit', icon: 'PenTool' },
+  { id: 'organize', label: 'Organize', icon: 'folder' },
+  { id: 'convert', label: 'Convert', icon: 'sync' },
+  { id: 'optimize', label: 'Optimize', icon: 'bolt' },
+  { id: 'security', label: 'Security', icon: 'shield' },
+  { id: 'edit', label: 'Edit PDF', icon: 'edit' },
 ];
 
 export function getToolById(id: string): Tool | undefined {

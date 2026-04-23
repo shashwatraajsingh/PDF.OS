@@ -95,9 +95,8 @@ function LazyThumbnail({
   return (
     <div
       ref={sentinelRef}
-      className={`inline-flex flex-col items-center gap-1 transition-all duration-150 ${
-        mode === "select" ? "cursor-pointer" : ""
-      } ${isDragging ? "opacity-40 scale-95" : ""}`}
+      className={`inline-flex flex-col items-center gap-1 transition-all duration-150 ${mode === "select" ? "cursor-pointer" : ""
+        } ${isDragging ? "opacity-40 scale-95" : ""}`}
       onClick={mode === "select" ? onSelect : undefined}
     >
       {label && (
@@ -113,11 +112,10 @@ function LazyThumbnail({
         )}
         <canvas
           ref={canvasRef}
-          className={`rounded-lg border shadow-sm bg-card transition-shadow ${
-            selected && mode === "select"
-              ? "ring-2 ring-destructive border-destructive"
-              : "border-border"
-          } ${!rendered ? "hidden" : ""}`}
+          className={`rounded-xl border shadow-sm bg-surface-container transition-all ${selected && mode === "select"
+              ? "ring-2 ring-surface-tint border-surface-tint"
+              : "border-white/5"
+            } ${!rendered ? "hidden" : ""}`}
           style={
             highlightColor
               ? { boxShadow: `0 0 0 2px ${highlightColor}`, borderColor: highlightColor }
@@ -126,8 +124,8 @@ function LazyThumbnail({
         />
         {/* Select overlay */}
         {mode === "select" && selected && rendered && (
-          <div className="absolute inset-0 bg-destructive/40 rounded-lg flex items-center justify-center pointer-events-none">
-            <X size={26} className="text-destructive-foreground drop-shadow" strokeWidth={2.5} />
+          <div className="absolute inset-0 bg-surface-tint/20 rounded-xl flex items-center justify-center pointer-events-none border-2 border-surface-tint/60">
+            <span className="material-symbols-outlined text-surface-tint text-4xl drop-shadow-lg" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
           </div>
         )}
         {/* Rotation badge */}
@@ -161,7 +159,7 @@ function LazyThumbnail({
 
       {/* Page number (non-rotate) */}
       {mode !== "rotate" && rendered && (
-        <span className="text-[10px] font-mono text-muted-foreground">{pageNumber}</span>
+        <span className="text-[10px] font-mono text-outline-variant uppercase tracking-widest mt-1">PAGE {pageNumber}</span>
       )}
     </div>
   );
@@ -268,9 +266,8 @@ export function PageGrid({
                 ? (e) => { e.preventDefault(); startDrag(i); }
                 : undefined
             }
-            className={`${mode === "reorder" ? "cursor-grab active:cursor-grabbing select-none" : ""} ${
-              horizontal ? "flex-shrink-0" : ""
-            }`}
+            className={`${mode === "reorder" ? "cursor-grab active:cursor-grabbing select-none" : ""} ${horizontal ? "flex-shrink-0" : ""
+              }`}
           >
             <LazyThumbnail
               pdfDoc={pdfDoc}

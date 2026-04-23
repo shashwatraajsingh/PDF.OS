@@ -43,7 +43,7 @@ export function SignaturePad({ onSignature }: SignaturePadProps) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (typedName.trim()) {
       ctx.font = '48px "Dancing Script", cursive';
-      ctx.fillStyle = "#111111";
+      ctx.fillStyle = "#ffffff";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(typedName, canvas.width / 2, canvas.height / 2);
@@ -74,7 +74,7 @@ export function SignaturePad({ onSignature }: SignaturePadProps) {
     ctx.moveTo(pos.x, pos.y);
     ctx.lineWidth = 2.5;
     ctx.lineCap = "round";
-    ctx.strokeStyle = "#111111";
+    ctx.strokeStyle = "#ffffff";
   };
 
   const draw = (e: React.MouseEvent | React.TouchEvent) => {
@@ -97,64 +97,72 @@ export function SignaturePad({ onSignature }: SignaturePadProps) {
   };
 
   return (
-    <div className="bg-card border border-border rounded-xl p-6 card-shadow animate-fade-in-up">
-      <h3 className="font-heading text-xl text-card-foreground mb-4">Create Your Signature</h3>
+    <div className="glass-card rounded-2xl p-10 animate-fade-in-up bg-surface-container-low border-white/5 space-y-8">
+      <div className="flex items-center justify-between">
+        <h3 className="font-headline text-2xl text-white font-black tracking-tighter uppercase">Signature Matrix</h3>
 
-      {/* Mode tabs */}
-      <div className="flex gap-2 mb-4">
-        {(["draw", "type"] as const).map(m => (
-          <button
-            key={m}
-            onClick={() => setMode(m)}
-            className={`px-4 py-1.5 rounded-full text-xs font-mono border transition-colors ${
-              mode === m
-                ? "bg-primary text-primary-foreground border-primary"
-                : "bg-background text-muted-foreground border-border hover:border-foreground"
-            }`}
-          >
-            {m === "draw" ? "Draw" : "Type"}
-          </button>
-        ))}
+        {/* Mode tabs */}
+        <div className="flex gap-2 p-1 bg-surface-container-high rounded-full border border-white/5">
+          {(["draw", "type"] as const).map(m => (
+            <button
+              key={m}
+              onClick={() => setMode(m)}
+              className={`px-6 py-2 rounded-full text-[10px] font-headline font-black uppercase tracking-widest transition-all ${mode === m
+                  ? "bg-surface-tint text-surface shadow-[0_0_20px_rgba(0,220,229,0.3)]"
+                  : "text-on-surface-variant hover:text-white"
+                }`}
+            >
+              {m === "draw" ? "Ink" : "Text"}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Canvas */}
-      <div className="border border-border rounded-lg overflow-hidden bg-background mb-4">
-        <canvas
-          ref={canvasRef}
-          width={500}
-          height={200}
-          className="w-full cursor-crosshair"
-          style={{ touchAction: "none" }}
-          onMouseDown={startDraw}
-          onMouseMove={draw}
-          onMouseUp={endDraw}
-          onMouseLeave={endDraw}
-          onTouchStart={startDraw}
-          onTouchMove={draw}
-          onTouchEnd={endDraw}
-        />
+      <div className="space-y-6">
+        {/* Type input */}
+        {mode === "type" && (
+          <div className="group animate-fade-in-up">
+            <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint block mb-2 px-1">Identity String</label>
+            <input
+              value={typedName}
+              onChange={(e) => setTypedName(e.target.value)}
+              placeholder="TYPE IDENTIFIER"
+              className="w-full bg-surface-container-lowest border border-white/5 rounded-xl px-4 py-4 text-white font-headline text-xl focus:ring-1 focus:ring-surface-tint transition-all placeholder:text-white/10"
+            />
+          </div>
+        )}
+
+        {/* Canvas */}
+        <div className="bg-surface-container-lowest glass-card rounded-2xl border-white/5 relative overflow-hidden group">
+          <div className="absolute top-2 left-2 text-[8px] font-mono text-white/10 uppercase tracking-[0.4em] pointer-events-none">Vector Plane</div>
+          <canvas
+            ref={canvasRef}
+            width={800}
+            height={300}
+            className="w-full h-[200px] cursor-crosshair opacity-90 transition-opacity group-hover:opacity-100"
+            style={{ touchAction: "none" }}
+            onMouseDown={startDraw}
+            onMouseMove={draw}
+            onMouseUp={endDraw}
+            onMouseLeave={endDraw}
+            onTouchStart={startDraw}
+            onTouchMove={draw}
+            onTouchEnd={endDraw}
+          />
+        </div>
       </div>
 
-      {/* Type input */}
-      {mode === "type" && (
-        <input
-          value={typedName}
-          onChange={(e) => setTypedName(e.target.value)}
-          placeholder="Type your name..."
-          className="w-full px-4 py-2 rounded-lg border border-border bg-background text-sm font-mono focus:outline-none focus:ring-1 focus:ring-ring mb-4"
-        />
-      )}
-
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-4 pt-4">
         <button
           onClick={handleUse}
           disabled={isEmpty}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-primary-foreground font-mono text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-40 disabled:pointer-events-none"
+          className="flex-1 bg-primary-container text-on-primary-container py-4 rounded-xl font-headline font-black text-sm tracking-widest uppercase transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-30 disabled:grayscale shadow-[0_0_30px_rgba(0,235,245,0.15)] flex items-center justify-center gap-2 group/btn"
         >
-          Use Signature
+          <span className="material-symbols-outlined text-sm group-hover/btn:translate-y-1 transition-transform">verified</span>
+          Authorize Signature
         </button>
-        <button onClick={clearCanvas} className="text-sm font-mono text-muted-foreground hover:text-foreground transition-colors">
-          Clear
+        <button onClick={clearCanvas} className="w-14 h-14 rounded-xl flex items-center justify-center border border-white/5 text-outline-variant hover:bg-white/5 hover:text-error transition-all">
+          <span className="material-symbols-outlined">delete</span>
         </button>
       </div>
     </div>

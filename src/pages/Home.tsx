@@ -4,146 +4,136 @@ export default function Home() {
   const navigate = useNavigate();
 
   const tools = [
-    { title: "Merge Files", desc: "Combine multiple PDFs and images into a single professional document.", icon: "call_merge", id: "merge" },
-    { title: "Split PDF", desc: "Extract specific pages or separate documents by range and size.", icon: "call_split", id: "split" },
-    { title: "Remove Pages", desc: "Delete unwanted content to keep your documents focused and lean.", icon: "file_upload_off", id: "remove" },
-    { title: "Compress", desc: "Reduce file size while maintaining maximum visual quality for web.", icon: "compress", id: "compress" },
-    { title: "PDF to Word", desc: "Convert static PDFs into fully editable Microsoft Word documents.", icon: "picture_as_pdf", id: "pdf-to-word" },
-    { title: "Protect", desc: "Apply AES-256 encryption and permission controls to sensitive files.", icon: "enhanced_encryption", id: "protect" },
-    { title: "E-Sign", desc: "Sign documents digitally or request signatures with audit trails.", icon: "history_edu", id: "e-sign" },
+    { title: "Merge PDF", desc: "Combine multiple PDF files into one easily.", icon: "layers", id: "merge" },
+    { title: "Split PDF", desc: "Separate a PDF into different files or pages.", icon: "call_split", id: "split" },
+    { title: "Compress PDF", desc: "Reduce file size while keeping high quality.", icon: "compress", id: "compress" },
+    { title: "PDF to AI", desc: "Extract and convert PDFs into LLM-ready JSON.", icon: "smart_toy", id: "pdf-to-ai" },
+  ];
+
+  const stats = [
+    { label: "Successful Tasks", value: "99%", trend: "up" },
+    { label: "Average Speed", value: "0.5s", trend: "down" },
+    { label: "Files Handled", value: "1.2M", trend: "up" },
   ];
 
   return (
-    <div className="animate-fade-in-up">
-      <section className="mb-16">
-        <div className="flex justify-between items-end mb-8">
-          <div>
-            <span className="font-headline text-sm font-medium tracking-[0.3em] text-surface-tint uppercase mb-2 block">Dashboard</span>
-            <h2 className="font-headline text-5xl font-light tracking-tighter text-primary">Precision <span className="font-black">Tools</span></h2>
-          </div>
-          <div className="flex gap-4">
-            <button className="px-6 py-2 rounded-full border border-theme-outline-variant/30 text-xs font-headline tracking-widest uppercase hover:bg-white/5 transition-all">Recents</button>
-            <button className="px-6 py-2 rounded-full border border-theme-outline-variant/30 text-xs font-headline tracking-widest uppercase hover:bg-white/5 transition-all">Favorites</button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-12 gap-6">
-          <div className="col-span-12 lg:col-span-8 glass-card rounded-xl p-8 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-surface-tint/5 blur-[100px] -mr-32 -mt-32 transition-opacity group-hover:opacity-100 opacity-50"></div>
-            <div className="relative z-10 flex h-full items-center gap-12">
-              <div className="w-40 h-40 flex items-center justify-center bg-surface-container-low rounded-xl border border-white/5">
-                <span className="material-symbols-outlined text-7xl text-surface-tint" style={{ fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>
-              </div>
-              <div className="flex-1">
-                <div className="flex gap-2 mb-4">
-                  <span className="px-3 py-1 bg-primary-container/20 text-on-primary-container rounded-full text-[10px] font-bold tracking-widest uppercase">Smart Feature</span>
-                </div>
-                <h3 className="font-headline text-3xl font-bold text-white mb-2">Omni-Convert AI</h3>
-                <p className="text-on-surface-variant max-w-md leading-relaxed mb-6 font-light">Intelligently transform any document format into high-fidelity PDF/A compliant files with OCR preservation and structural integrity.</p>
-                <div className="flex items-center gap-8">
-                  <div>
-                    <p className="text-[10px] text-outline uppercase tracking-widest mb-1">Input</p>
-                    <p className="text-xs font-bold font-headline">DOCX, JPG, XLSX, PPTX</p>
-                  </div>
-                  <div className="w-px h-8 bg-outline-variant/30"></div>
-                  <div>
-                    <p className="text-[10px] text-outline uppercase tracking-widest mb-1">Output</p>
-                    <p className="text-xs font-bold font-headline text-surface-tint">PDF, PDF/A, OCR-TEXT</p>
-                  </div>
-                </div>
-              </div>
-              <button className="bg-primary text-surface p-4 rounded-full transition-transform active:scale-90 hover:scale-110">
-                <span className="material-symbols-outlined">arrow_forward</span>
+    <div className="max-w-6xl mx-auto space-y-20 pb-20 animate-fade-in-up">
+      {/* Hero Section */}
+      <section className="relative group">
+        <div className="absolute inset-0 bg-gradient-to-r from-surface-tint/20 to-transparent blur-[120px] -z-10 opacity-50 group-hover:opacity-100 transition-opacity"></div>
+        <div className="grid grid-cols-12 gap-12 items-center">
+          <div className="col-span-12 lg:col-span-7 space-y-8">
+            <div className="flex items-center gap-3">
+              <span className="w-2 h-2 bg-surface-tint rounded-full shadow-[0_0_15px_rgba(0,220,229,1)] px-0 py-0 animate-pulse"></span>
+              <span className="text-[10px] font-headline font-black uppercase tracking-[0.4em] text-surface-tint">Status: AI Parsing Active</span>
+            </div>
+            <h1 className="font-headline text-8xl text-white font-black tracking-tighter uppercase leading-[0.85] select-none">
+              AI-Ready<br />
+              <span className="text-white/20" style={{ backgroundImage: 'linear-gradient(to right, #00dce5, #8422dc)', WebkitBackgroundClip: 'text', color: 'transparent' }}>Document</span><br />
+              Parsing
+            </h1>
+            <p className="text-outline-variant font-body text-base max-w-md leading-relaxed">
+              Instantly transform flat PDFs into deeply structured, token-optimized JSON context. Supercharge your Large Language Models directly from your browser.
+            </p>
+            <div className="flex wrap items-center gap-6 pt-4">
+              <button onClick={() => navigate('/tool/pdf-to-ai')} className="bg-white text-black px-10 py-5 rounded-2xl font-headline font-black text-xs tracking-widest uppercase hover:scale-105 active:scale-95 transition-all shadow-[0_20px_40px_rgba(255,255,255,0.1)] flex items-center gap-3 group">
+                <span className="material-symbols-outlined group-hover:scale-125 transition-transform">smart_toy</span>
+                Try PDF to AI
+              </button>
+              <button onClick={() => navigate('/tools')} className="border border-white/10 hover:border-surface-tint/40 hover:bg-surface-tint/5 text-white px-10 py-5 rounded-2xl font-headline font-black text-xs tracking-widest uppercase transition-all flex items-center gap-3">
+                Other Tools
               </button>
             </div>
           </div>
 
-          <div className="col-span-12 lg:col-span-4 bg-surface-container-lowest border border-white/5 rounded-xl p-8">
-            <div className="flex justify-between items-start mb-8">
-              <span className="font-headline text-[10px] tracking-widest text-outline uppercase">System Capacity</span>
-              <span className="material-symbols-outlined text-surface-tint text-sm">bolt</span>
-            </div>
-            <div className="space-y-6">
-              <div>
-                <div className="flex justify-between text-[11px] mb-2 uppercase tracking-wider font-medium">
-                  <span className="text-on-surface-variant">Cloud Storage</span>
-                  <span className="text-primary">82%</span>
-                </div>
-                <div className="h-1 bg-surface-variant rounded-full overflow-hidden">
-                  <div className="h-full bg-surface-tint w-[82%]"></div>
-                </div>
+          <div className="col-span-12 lg:col-span-5 grid grid-cols-2 gap-4">
+            <div className="col-span-2 glass-card bg-surface-container-low border-white/5 p-8 rounded-3xl space-y-6">
+              <div className="flex justify-between items-center text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint">
+                <span>System Health</span>
+                <span className="material-symbols-outlined text-sm">analytics</span>
               </div>
-              <div>
-                <div className="flex justify-between text-[11px] mb-2 uppercase tracking-wider font-medium">
-                  <span className="text-on-surface-variant">Processing Power</span>
-                  <span className="text-primary">14%</span>
-                </div>
-                <div className="h-1 bg-surface-variant rounded-full overflow-hidden">
-                  <div className="h-full bg-surface-tint w-[14%]"></div>
-                </div>
+              <div className="h-24 flex items-end gap-1 px-1">
+                {[60, 40, 85, 30, 95, 20, 75, 55, 90, 15].map((h, i) => (
+                  <div key={i} className="flex-1 bg-surface-tint/20 rounded-t-sm" style={{ height: `${h}%` }}>
+                    <div className="w-full bg-surface-tint rounded-t-sm animate-pulse" style={{ height: `${Math.max(20, h - 20)}%`, animationDelay: `${i * 100}ms` }}></div>
+                  </div>
+                ))}
               </div>
             </div>
-            <div className="mt-10 pt-8 border-t border-white/5">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 bg-surface-container-low rounded-full flex items-center justify-center">
-                  <span className="material-symbols-outlined text-surface-tint text-lg">description</span>
-                </div>
-                <div>
-                  <p className="text-[10px] text-outline uppercase tracking-widest">Active Jobs</p>
-                  <p className="text-sm font-bold">4 Files in Queue</p>
-                </div>
+            {stats.map(stat => (
+              <div key={stat.label} className="glass-card bg-white/5 border-white/5 p-6 rounded-2xl space-y-2">
+                <p className="text-[9px] font-headline font-black uppercase tracking-widest text-outline-variant">{stat.label}</p>
+                <p className="text-2xl font-headline font-black text-white">{stat.value}</p>
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <section>
-        <div className="flex items-center justify-between mb-8">
-          <h3 className="font-headline text-lg font-bold tracking-widest uppercase">Essential Operations</h3>
-          <div className="w-2/3 h-px bg-gradient-to-r from-outline-variant/40 to-transparent"></div>
+      {/* Grid Section */}
+      <section className="space-y-12">
+        <div className="flex items-end justify-between border-b border-white/5 pb-8">
+          <h2 className="font-headline text-2xl text-white font-black tracking-tight uppercase">Popular Tools</h2>
+          <button onClick={() => navigate('/tools')} className="text-[10px] font-headline font-black uppercase tracking-widest text-surface-tint hover:underline transition-all">View All Tools</button>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {tools.map((tool) => (
             <div
               key={tool.id}
               onClick={() => navigate(`/tool/${tool.id}`)}
-              className="glass-card rounded-xl p-6 transition-all group cursor-pointer border border-white/5 hover:translate-y-[-2px]"
+              className="glass-card bg-surface-container-lowest border border-white/5 rounded-3xl p-8 transition-all hover:-translate-y-2 hover:bg-surface-tint/[0.03] hover:border-surface-tint/30 group cursor-pointer"
             >
-              <div className="w-14 h-14 bg-surface-container-high rounded-lg flex items-center justify-center mb-6 group-hover:bg-surface-tint/10 transition-colors">
-                <span className="material-symbols-outlined text-3xl text-surface-tint">{tool.icon}</span>
+              <div className="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center mb-10 group-hover:bg-surface-tint/10 transition-colors">
+                <span className="material-symbols-outlined text-4xl text-white/20 group-hover:text-surface-tint group-hover:scale-110 transition-all">{tool.icon}</span>
               </div>
-              <h4 className="font-headline text-xl font-bold mb-2">{tool.title}</h4>
-              <p className="text-on-surface-variant text-sm leading-relaxed mb-6 font-light">{tool.desc}</p>
-              <div className="flex justify-between items-end">
-                <div className="space-y-2">
-                  <div className="flex gap-2">
-                    <span className="text-[8px] text-outline uppercase tracking-widest border border-outline-variant/30 px-2 py-0.5 rounded">In: PDF</span>
-                    <span className="text-[8px] text-outline uppercase tracking-widest border border-outline-variant/30 px-2 py-0.5 rounded">Out: PDF</span>
-                  </div>
+              <h4 className="font-headline text-xl text-white font-black tracking-tight uppercase mb-3">{tool.title}</h4>
+              <p className="text-[11px] font-body text-on-surface-variant leading-relaxed mb-8 opacity-60 group-hover:opacity-100 transition-opacity">
+                {tool.desc}
+              </p>
+              <div className="flex items-center justify-between">
+                <div className="flex gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-surface-tint group-hover:animate-ping"></span>
+                  <span className="text-[9px] font-headline font-black uppercase tracking-widest text-on-surface-variant">Instant</span>
                 </div>
-                <span className="material-symbols-outlined text-outline-variant group-hover:text-primary transition-colors">add_circle</span>
+                <span className="material-symbols-outlined text-white/5 group-hover:text-surface-tint transition-colors">arrow_forward</span>
               </div>
             </div>
           ))}
 
-          <div className="glass-card rounded-xl p-6 border-surface-tint/40 bg-surface-tint/5 transition-all group cursor-pointer backdrop-blur-[24px] hover:translate-y-[-2px]">
-            <div className="w-14 h-14 bg-surface-tint rounded-lg flex items-center justify-center mb-6">
-              <span className="material-symbols-outlined text-3xl text-theme-surface" style={{ fontVariationSettings: "'FILL' 1" }}>add_to_photos</span>
-            </div>
-            <h4 className="font-headline text-xl font-bold mb-2">Custom Pipeline</h4>
-            <p className="text-on-surface-variant text-sm leading-relaxed mb-6 font-light">Chain multiple tools together to create your own automated document workflow.</p>
-            <div className="flex justify-between items-end">
-              <div className="space-y-2">
-                <div className="flex gap-2">
-                  <span className="text-[8px] text-surface-tint uppercase tracking-widest border border-surface-tint/30 px-2 py-0.5 rounded">New</span>
-                </div>
+          {/* PDF to AI Focus Card */}
+          <div
+            onClick={() => navigate('/tool/pdf-to-ai')}
+            className="col-span-1 md:col-span-2 lg:col-span-2 glass-card bg-surface-tint/5 border border-surface-tint/20 rounded-3xl p-10 flex flex-col justify-between transition-all hover:-translate-y-2 hover:bg-surface-tint/10 group cursor-pointer relative overflow-hidden"
+          >
+            <div className="absolute top-0 right-0 w-48 h-48 bg-surface-tint/10 blur-[60px] -mr-24 -mt-24 pointer-events-none"></div>
+            <div className="flex items-center justify-between mb-8">
+              <div className="w-16 h-16 bg-surface-tint/20 text-surface-tint rounded-2xl flex items-center justify-center border border-surface-tint/40 shadow-[0_0_30px_rgba(0,220,229,0.2)]">
+                <span className="material-symbols-outlined text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>smart_toy</span>
               </div>
-              <span className="material-symbols-outlined text-surface-tint">settings_suggest</span>
+              <div className="text-right">
+                <span className="text-[10px] font-headline font-black text-surface-tint uppercase tracking-[0.3em] block mb-1">New Feature Alert</span>
+                <span className="text-[9px] font-body text-outline-variant uppercase">Optimized for LLMs</span>
+              </div>
+            </div>
+            <div>
+              <h4 className="font-headline text-4xl text-white font-black tracking-tighter uppercase mb-4 leading-none">PDF to<br /><span className="text-surface-tint" style={{ backgroundImage: 'linear-gradient(to right, #00dce5, #8422dc)', WebkitBackgroundClip: 'text', color: 'transparent' }}>AI Context</span></h4>
+              <p className="text-xs font-body text-on-surface-variant uppercase tracking-widest leading-relaxed max-w-sm">
+                Save massive token loads. Make your PDFs perfectly legible to AI systems rapidly locally.
+              </p>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Footer Info */}
+      <footer className="pt-20 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8 opacity-40 hover:opacity-100 transition-opacity">
+        <div className="flex items-center gap-6">
+          <span className="text-[10px] font-body uppercase tracking-[0.4em] text-outline-variant">Safe & Private</span>
+          <span className="text-[10px] font-body uppercase tracking-[0.4em] text-outline-variant">Encryption Enabled</span>
+        </div>
+        <p className="text-[10px] font-body uppercase tracking-[0.2em] text-outline-variant">© 2026 PDF.OS — Simple PDF Management</p>
+      </footer>
     </div>
   );
 }

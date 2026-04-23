@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import type { RedactionArea } from '@/lib/pdfTools';
+import type { RedactionArea } from '../lib/pdfTools';
 
 interface Props {
   pageImageUrl: string;
@@ -46,13 +46,15 @@ export function RedactionCanvas({
 
       // Draw in-progress box
       if (drawing && start && current) {
-        ctx.fillStyle = 'rgba(0,0,0,0.4)';
-        ctx.fillRect(
-          Math.min(start.x, current.x) * canvas.width,
-          Math.min(start.y, current.y) * canvas.height,
-          Math.abs(current.x - start.x) * canvas.width,
-          Math.abs(current.y - start.y) * canvas.height
-        );
+        ctx.fillStyle = 'rgba(0, 220, 229, 0.3)';
+        ctx.strokeStyle = '#00dce5';
+        ctx.lineWidth = 2;
+        const x = Math.min(start.x, current.x) * canvas.width;
+        const y = Math.min(start.y, current.y) * canvas.height;
+        const w = Math.abs(current.x - start.x) * canvas.width;
+        const h = Math.abs(current.y - start.y) * canvas.height;
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeRect(x, y, w, h);
       }
     };
     img.src = pageImageUrl;
@@ -69,38 +71,48 @@ export function RedactionCanvas({
   const pageRedactionCount = redactions.filter(r => r.page === pageIndex).length;
 
   return (
-    <div>
-      <canvas
-        ref={canvasRef}
-        className="w-full border border-border rounded-xl cursor-crosshair select-none"
-        onMouseDown={e => { setDrawing(true); const p = getPos(e); setStart(p); setCurrent(p); }}
-        onMouseMove={e => { if (drawing) setCurrent(getPos(e)); }}
-        onMouseUp={() => {
-          if (!drawing || !start || !current) return;
-          setDrawing(false);
-          const x = Math.min(start.x, current.x);
-          const y = Math.min(start.y, current.y);
-          const width = Math.abs(current.x - start.x);
-          const height = Math.abs(current.y - start.y);
-          if (width > 0.01 && height > 0.01) {
-            onAdd({ page: pageIndex, x, y, width, height });
-          }
-          setStart(null); setCurrent(null);
-        }}
-        onMouseLeave={() => { setDrawing(false); setStart(null); setCurrent(null); }}
-      />
-      <div className="flex items-center justify-between mt-2">
-        <span className="text-[10px] font-mono text-muted-foreground">
-          {pageRedactionCount > 0
-            ? `${pageRedactionCount} redaction${pageRedactionCount > 1 ? 's' : ''} on this page`
-            : 'Click and drag to mark areas for redaction'}
-        </span>
+    <div className="animate-fade-in-up">
+      <div className="relative group overflow-hidden rounded-2xl border border-white/5 bg-black/40">
+        <canvas
+          ref={canvasRef}
+          className="w-full cursor-crosshair select-none rounded-2xl"
+          onMouseDown={e => { setDrawing(true); const p = getPos(e); setStart(p); setCurrent(p); }}
+          onMouseMove={e => { if (drawing) setCurrent(getPos(e)); }}
+          onMouseUp={() => {
+            if (!drawing || !start || !current) return;
+            setDrawing(false);
+            const x = Math.min(start.x, current.x);
+            const y = Math.min(start.y, current.y);
+            const width = Math.abs(current.x - start.x);
+            const height = Math.abs(current.y - start.y);
+            if (width > 0.001 && height > 0.001) {
+              onAdd({ page: pageIndex, x, y, width, height });
+            }
+            setStart(null); setCurrent(null);
+          }}
+          onMouseLeave={() => { setDrawing(false); setStart(null); setCurrent(null); }}
+        />
+        <div className="absolute top-4 left-4 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="bg-surface-tint text-surface text-[9px] font-headline font-black px-2 py-1 rounded tracking-tighter uppercase">Redaction Mode</div>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between mt-4 px-2">
+        <div className="flex items-center gap-3">
+          <span className="w-1.5 h-1.5 bg-surface-tint rounded-full animate-pulse"></span>
+          <span className="text-[10px] font-mono text-outline-variant uppercase tracking-widest leading-none">
+            {pageRedactionCount > 0
+              ? `${pageRedactionCount} VECTORS MARKED ON THIS SLATE`
+              : 'DRAG TO DEFINE REDACTION VECTORS'}
+          </span>
+        </div>
         {pageRedactionCount > 0 && (
           <button
             onClick={() => onClear(pageIndex)}
-            className="text-xs font-mono text-destructive hover:text-destructive/80 transition-colors"
+            className="flex items-center gap-2 text-[10px] font-headline font-bold uppercase tracking-widest text-error/60 hover:text-error transition-colors"
           >
-            Clear page
+            <span className="material-symbols-outlined text-sm">delete_sweep</span>
+            Flush Slate
           </button>
         )}
       </div>

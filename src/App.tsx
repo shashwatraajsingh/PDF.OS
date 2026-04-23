@@ -1,8 +1,9 @@
-import { HashRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import { HashRouter, Routes, Route, useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import Home from "./pages/Home";
 import ToolPage from "./pages/ToolPage";
 import ToolsPage from "./pages/ToolsPage";
+import PipelinePage from "./pages/PipelinePage";
 import { useEffect, useState } from "react";
 
 const Sidebar = () => {
@@ -14,54 +15,74 @@ const Sidebar = () => {
       <div>
         <div className="px-8 mb-12 cursor-pointer" onClick={() => navigate('/')}>
           <h1 className="text-2xl font-black tracking-tighter text-white font-headline">PDF.OS</h1>
-          <p className="font-headline text-[10px] tracking-widest uppercase text-surface-tint/60 mt-1">Precision Suite</p>
+          <p className="font-headline text-[10px] tracking-widest uppercase text-surface-tint/60 mt-1">Easy PDF Suite</p>
         </div>
-        <nav className="space-y-2">
+        <nav className="space-y-1">
           {[
-            { id: 'organize', label: 'Organize', icon: 'folder_managed', path: '/' },
-            { id: 'convert', label: 'Convert', icon: 'sync_alt', path: '/' },
-            { id: 'optimize', label: 'Optimize', icon: 'speed', path: '/' },
-            { id: 'security', label: 'Security', icon: 'shield', path: '/' },
-            { id: 'edit', label: 'Edit', icon: 'edit_note', path: '/' },
-          ].map((item) => (
-            <button
-              key={item.id}
-              onClick={() => navigate(item.path)}
-              className={`w-[calc(100%-2rem)] mx-4 px-6 py-3 flex items-center gap-4 transition-all font-headline font-medium tracking-tight rounded-full ${location.pathname === item.id ? 'bg-cyan-400/10 text-[#00F5FF] border border-cyan-400/20 shadow-[0_0_24px_rgba(0,245,255,0.15)]' : 'text-neutral-500 hover:text-white hover:bg-white/5'
-                }`}
-            >
-              <span className="material-symbols-outlined">{item.icon}</span>
-              <span>{item.label}</span>
-            </button>
-          ))}
+            { id: 'all', label: 'All Tools', icon: 'grid_view', path: '/tools' },
+            { id: 'organize', label: 'Organize', icon: 'folder', path: '/tools?category=organize' },
+            { id: 'convert', label: 'Convert', icon: 'sync', path: '/tools?category=convert' },
+            { id: 'optimize', label: 'Optimize', icon: 'bolt', path: '/tools?category=optimize' },
+            { id: 'security', label: 'Security', icon: 'shield', path: '/tools?category=security' },
+            { id: 'edit', label: 'Edit PDF', icon: 'edit', path: '/tools?category=edit' },
+            { id: 'pipeline', label: 'Automate', icon: 'auto_fix_high', path: '/pipeline' },
+          ].map((item) => {
+            const isActive = location.pathname === item.path || (location.pathname === '/tools' && location.search.includes(`category=${item.id}`)) || (location.pathname === item.path && item.id === 'all');
+            return (
+              <button
+                key={item.id}
+                onClick={() => navigate(item.path)}
+                className={`w-[calc(100%-1.5rem)] mx-3 px-6 py-3.5 flex items-center gap-4 transition-all font-headline font-bold tracking-tight rounded-2xl group ${isActive
+                  ? 'bg-surface-tint/10 text-surface-tint border border-surface-tint/20 shadow-[0_0_30px_rgba(0,220,229,0.1)]'
+                  : 'text-outline-variant hover:text-white hover:bg-white/5 border border-transparent'
+                  }`}
+              >
+                <span className={`material-symbols-outlined transition-transform group-hover:scale-110 ${isActive ? 'scale-110' : ''}`} style={isActive ? { fontVariationSettings: "'FILL' 1" } : {}}>{item.icon}</span>
+                <span className="text-[13px] uppercase tracking-[0.05em]">{item.label}</span>
+                {isActive && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-surface-tint shadow-[0_0_10px_rgba(0,220,229,1)]" />}
+              </button>
+            );
+          })}
         </nav>
-        <div className="mt-12 px-8">
-          <button className="w-full bg-primary-container text-on-primary-container py-4 rounded-xl font-headline font-bold text-sm tracking-wider uppercase transition-transform active:scale-95 shadow-[0_0_20px_rgba(0,235,245,0.2)]">
-            New Document
+        <div className="mt-10 px-6">
+          <button onClick={() => navigate('/tools')} className="w-full bg-surface-container-highest text-white py-5 rounded-2xl font-headline font-black text-[11px] tracking-[0.2em] uppercase transition-all hover:scale-[1.02] active:scale-95 shadow-[0_20px_40px_rgba(0,0,0,0.4)] border border-white/5 flex items-center justify-center gap-3">
+            <span className="material-symbols-outlined text-[18px]">add_circle</span>
+            New Task
           </button>
         </div>
       </div>
-      <div className="space-y-1">
-        <button className="w-[calc(100%-2rem)] text-neutral-500 hover:text-white mx-4 px-6 py-3 transition-all hover:bg-white/5 flex items-center gap-4 font-headline font-medium tracking-tight">
-          <span className="material-symbols-outlined">settings</span>
-          <span>Settings</span>
-        </button>
-        <button className="w-[calc(100%-2rem)] text-neutral-500 hover:text-white mx-4 px-6 py-3 transition-all hover:bg-white/5 flex items-center gap-4 font-headline font-medium tracking-tight">
-          <span className="material-symbols-outlined">help</span>
-          <span>Help</span>
-        </button>
+      <div className="pb-10 space-y-1">
+        {[
+          { icon: 'settings', label: 'Settings' },
+          { icon: 'help', label: 'Support' },
+        ].map(item => (
+          <button key={item.label} className="w-[calc(100%-1.5rem)] text-outline-variant hover:text-white mx-3 px-6 py-3.5 transition-all hover:bg-white/5 flex items-center gap-4 font-headline font-bold tracking-tight rounded-2xl opacity-60 hover:opacity-100">
+            <span className="material-symbols-outlined">{item.icon}</span>
+            <span className="text-[12px] uppercase tracking-wider">{item.label}</span>
+          </button>
+        ))}
       </div>
     </aside>
   );
 };
 
 const Header = () => {
-  const [search, setSearch] = useState("");
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get("q") || "");
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setSearch(searchParams.get("q") || "");
+  }, [searchParams]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    navigate(`/?q=${encodeURIComponent(search)}`);
+    navigate(`/tools?q=${encodeURIComponent(search)}`);
+  };
+
+  const handleChange = (val: string) => {
+    setSearch(val);
+    navigate(`/tools?q=${encodeURIComponent(val)}`, { replace: true });
   };
 
   return (
@@ -74,7 +95,7 @@ const Header = () => {
             placeholder="SEARCH FOR TOOLS OR DOCUMENTS..."
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => handleChange(e.target.value)}
           />
         </form>
       </div>
@@ -121,6 +142,7 @@ const App = () => {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/tools" element={<ToolsPage />} />
+              <Route path="/pipeline" element={<PipelinePage />} />
               <Route path="/tool/:toolId" element={<ToolPage />} />
             </Routes>
           </main>

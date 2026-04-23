@@ -13,8 +13,8 @@ export function SignaturePlacer({ pdfDoc, pageCount, signatureDataUrl, onConfirm
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
-  const [sigPos, setSigPos] = useState({ x: 100, y: 100 });
-  const [sigSize, setSigSize] = useState({ width: 200, height: 80 });
+  const [sigPos, setSigPos] = useState({ x: 50, y: 50 });
+  const [sigSize, setSigSize] = useState({ width: 180, height: 70 });
   const [dragging, setDragging] = useState(false);
   const [resizing, setResizing] = useState(false);
   const dragStart = useRef({ x: 0, y: 0 });
@@ -25,9 +25,7 @@ export function SignaturePlacer({ pdfDoc, pageCount, signatureDataUrl, onConfirm
     const render = async () => {
       const page = await pdfDoc.getPage(activePage);
       const baseVp = page.getViewport({ scale: 1 });
-      // Fit to container width (max ~700px) instead of fixed 1.5x
-      const container = containerRef.current?.parentElement;
-      const maxW = container ? container.clientWidth - 48 : 700;
+      const maxW = 800;
       const s = Math.min(1.5, maxW / baseVp.width);
       scale.current = s;
       const viewport = page.getViewport({ scale: s });
@@ -38,7 +36,7 @@ export function SignaturePlacer({ pdfDoc, pageCount, signatureDataUrl, onConfirm
       setCanvasSize({ width: viewport.width, height: viewport.height });
       const ctx = canvas.getContext("2d")!;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvasContext: ctx, viewport, canvas } as any).promise;
+      await page.render({ canvasContext: ctx, viewport } as any).promise;
     };
     render();
     return () => { cancelled = true; };
@@ -49,8 +47,7 @@ export function SignaturePlacer({ pdfDoc, pageCount, signatureDataUrl, onConfirm
     const mx = e.clientX - rect.left;
     const my = e.clientY - rect.top;
 
-    // Check if near bottom-right corner for resize
-    if (Math.abs(mx - (sigPos.x + sigSize.width)) < 12 && Math.abs(my - (sigPos.y + sigSize.height)) < 12) {
+    if (Math.abs(mx - (sigPos.x + sigSize.width)) < 20 && Math.abs(my - (sigPos.y + sigSize.height)) < 20) {
       setResizing(true);
       dragStart.current = { x: e.clientX, y: e.clientY };
       return;
@@ -85,77 +82,80 @@ export function SignaturePlacer({ pdfDoc, pageCount, signatureDataUrl, onConfirm
   const handleConfirm = async () => {
     const page = await pdfDoc.getPage(activePage);
     const baseVp = page.getViewport({ scale: 1 });
-    const pdfW = baseVp.width;
     const pdfH = baseVp.height;
     const s = scale.current;
 
     const pdfX = sigPos.x / s;
     const pdfSigW = sigSize.width / s;
     const pdfSigH = sigSize.height / s;
-    // Flip Y axis: PDF origin is bottom-left
     const pdfY = pdfH - (sigPos.y / s) - pdfSigH;
 
     onConfirm(activePage - 1, { x: pdfX, y: pdfY, width: pdfSigW, height: pdfSigH });
   };
 
   return (
-    <div className="bg-card border border-border rounded-xl p-6 card-shadow animate-fade-in-up">
-      <h3 className="font-heading text-xl text-card-foreground mb-4">Place Your Signature</h3>
+    <div className="glass-card rounded-2xl p-8 animate-fade-in-up bg-surface-container-low border-white/5 space-y-8">
+      <div className="flex items-center justify-between">
+        <h3 className="font-headline text-2xl text-white font-black tracking-tighter uppercase">Spatial Embed</h3>
 
-      {/* Page selector */}
-      <div className="flex flex-wrap gap-1 mb-4">
-        {Array.from({ length: pageCount }, (_, i) => i + 1).map(p => (
-          <button
-            key={p}
-            onClick={() => setActivePage(p)}
-            className={`w-8 h-8 rounded-lg text-xs font-mono border transition-colors ${
-              activePage === p ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:border-foreground"
-            }`}
-          >
-            {p}
+        <div className="flex items-center gap-2">
+          <button onClick={() => setActivePage(Math.max(1, activePage - 1))} className="w-8 h-8 rounded-full border border-white/5 flex items-center justify-center hover:bg-white/5">
+            <span className="material-symbols-outlined text-sm">chevron_left</span>
           </button>
-        ))}
+          <span className="text-[10px] font-mono text-outline-variant uppercase tracking-widest">SLATE {activePage} / {pageCount}</span>
+          <button onClick={() => setActivePage(Math.min(pageCount, activePage + 1))} className="w-8 h-8 rounded-full border border-white/5 flex items-center justify-center hover:bg-white/5">
+            <span className="material-symbols-outlined text-sm">chevron_right</span>
+          </button>
+        </div>
       </div>
 
       {/* Canvas + signature overlay */}
       <div
         ref={containerRef}
-        className="relative inline-block border border-border rounded-lg overflow-hidden cursor-move select-none"
-        style={{ width: canvasSize.width, height: canvasSize.height, maxWidth: "100%" }}
+        className="relative mx-auto rounded-2xl overflow-hidden cursor-move border border-white/5 bg-black/40 shadow-2xl"
+        style={{ width: canvasSize.width, height: canvasSize.height, transition: 'width 0.3s, height 0.3s' }}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
       >
         <canvas ref={canvasRef} className="block" />
-        <img
-          src={signatureDataUrl}
-          alt="Signature"
-          className="absolute pointer-events-none border-2 border-dashed border-primary/50"
+
+        {/* Signature Overlay */}
+        <div
+          className="absolute border-2 border-surface-tint shadow-[0_0_20px_rgba(0,220,229,0.4)] transition-shadow pointer-events-none"
           style={{
             left: sigPos.x,
             top: sigPos.y,
             width: sigSize.width,
             height: sigSize.height,
-            opacity: 0.8,
+            backgroundColor: 'rgba(0, 220, 229, 0.05)'
           }}
-        />
-        {/* Resize handle */}
-        <div
-          className="absolute w-3 h-3 bg-primary rounded-sm cursor-nwse-resize"
-          style={{ left: sigPos.x + sigSize.width - 6, top: sigPos.y + sigSize.height - 6 }}
-        />
+        >
+          <img
+            src={signatureDataUrl}
+            alt="Signature"
+            className="w-full h-full object-contain filter brightness-0 invert"
+          />
+          {/* Resize handle */}
+          <div
+            className="absolute bottom-0 right-0 w-6 h-6 bg-surface-tint rounded-tl-xl flex items-center justify-center cursor-nwse-resize"
+            style={{ marginRight: -1, marginBottom: -1 }}
+          >
+            <span className="material-symbols-outlined text-surface text-[14px]">open_with</span>
+          </div>
+        </div>
       </div>
 
-      <div className="flex items-center gap-4 mt-4">
+      <div className="flex items-center gap-4 pt-4 border-t border-white/5">
         <button
           onClick={handleConfirm}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-primary-foreground font-mono text-sm font-medium hover:opacity-90 transition-opacity"
+          className="flex-1 bg-primary-container text-on-primary-container py-4 rounded-xl font-headline font-black text-sm tracking-widest uppercase transition-all hover:scale-[1.02] active:scale-95 shadow-[0_0_30px_rgba(0,235,245,0.15)] flex items-center justify-center gap-2"
         >
-          Embed Signature →
+          Finalize Placement
         </button>
-        <button onClick={onBack} className="text-sm font-mono text-muted-foreground hover:text-foreground transition-colors">
-          ← Choose different signature
+        <button onClick={onBack} className="px-6 py-4 rounded-xl border border-white/5 text-[10px] font-headline font-bold uppercase tracking-widest text-outline-variant hover:bg-white/5 hover:text-white transition-all">
+          Redraw Identity
         </button>
       </div>
     </div>

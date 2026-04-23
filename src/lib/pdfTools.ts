@@ -261,6 +261,26 @@ export async function pdfToText(file: File): Promise<string> {
   return fullText;
 }
 
+export async function pdfToAI(file: File): Promise<string> {
+  const pdfjsLib = await getPdfjsLib();
+  const data = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data }).promise;
+  const pagesData = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    const strings = content.items.map((item: any) => item.str).join(' ').replace(/\s+/g, ' ').trim();
+    pagesData.push({ page: i, content: strings });
+  }
+  return JSON.stringify({
+    metadata: {
+      totalPages: pdf.numPages,
+      filename: file.name
+    },
+    pages: pagesData
+  }, null, 2);
+}
+
 export async function pdfToImages(file: File): Promise<Blob[]> {
   const pdfjsLib = await getPdfjsLib();
   const data = await file.arrayBuffer();
@@ -289,10 +309,10 @@ export async function pdfToImages(file: File): Promise<Blob[]> {
 export async function removeMetadata(file: File): Promise<{ blob: Blob; removed: string[] }> {
   const doc = await loadPdf(file);
   const removed: string[] = [];
-  if (doc.getTitle())    { removed.push(`Title: "${doc.getTitle()}"`); }
-  if (doc.getAuthor())   { removed.push(`Author: "${doc.getAuthor()}"`); }
-  if (doc.getSubject())  { removed.push(`Subject: "${doc.getSubject()}"`); }
-  if (doc.getCreator())  { removed.push(`Creator: "${doc.getCreator()}"`); }
+  if (doc.getTitle()) { removed.push(`Title: "${doc.getTitle()}"`); }
+  if (doc.getAuthor()) { removed.push(`Author: "${doc.getAuthor()}"`); }
+  if (doc.getSubject()) { removed.push(`Subject: "${doc.getSubject()}"`); }
+  if (doc.getCreator()) { removed.push(`Creator: "${doc.getCreator()}"`); }
   if (doc.getProducer()) { removed.push(`Producer: "${doc.getProducer()}"`); }
   if (doc.getKeywords()) { removed.push(`Keywords: "${doc.getKeywords()}"`); }
   if (doc.getCreationDate()) { removed.push(`Created: "${doc.getCreationDate()}"`); }
