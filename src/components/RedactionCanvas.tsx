@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { type PointerEvent, useRef, useState, useEffect } from 'react';
 import type { RedactionArea } from '../lib/pdfTools';
 
 interface Props {
@@ -58,15 +58,19 @@ export function RedactionCanvas({
       }
     };
     img.src = pageImageUrl;
+    return () => { img.onload = null; };
   }, [pageImageUrl, redactions, drawing, start, current, pageIndex]);
 
-  const getPos = (e: React.MouseEvent) => {
-    const rect = canvasRef.current!.getBoundingClientRect();
+  const getPos = (e: PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const clamp = (coordinate: number) => Math.max(0, Math.min(1, coordinate));
     return {
-      x: (e.clientX - rect.left) / rect.width,
-      y: (e.clientY - rect.top) / rect.height,
+      x: clamp((e.clientX - rect.left) / rect.width),
+      y: clamp((e.clientY - rect.top) / rect.height),
     };
   };
+
+  const cancel = () => { setDrawing(false); setStart(null); setCurrent(null); };
 
   const pageRedactionCount = redactions.filter(r => r.page === pageIndex).length;
 
@@ -75,29 +79,37 @@ export function RedactionCanvas({
       <div className="relative group overflow-hidden rounded-2xl border border-white/5 bg-black/40">
         <canvas
           ref={canvasRef}
-          className="w-full cursor-crosshair select-none rounded-2xl"
-          onMouseDown={e => { setDrawing(true); const p = getPos(e); setStart(p); setCurrent(p); }}
-          onMouseMove={e => { if (drawing) setCurrent(getPos(e)); }}
-          onMouseUp={() => {
-            if (!drawing || !start || !current) return;
-            setDrawing(false);
-            const x = Math.min(start.x, current.x);
-            const y = Math.min(start.y, current.y);
-            const width = Math.abs(current.x - start.x);
-            const height = Math.abs(current.y - start.y);
-            if (width > 0.001 && height > 0.001) {
-              onAdd({ page: pageIndex, x, y, width, height });
-            }
-            setStart(null); setCurrent(null);
+          className="block h-auto w-full touch-none cursor-crosshair select-none rounded-2xl"
+          onPointerDown={e => {
+            if (!e.isPrimary || e.button !== 0) return;
+            const point = getPos(e);
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setStart(point);
+            setCurrent(point);
+            setDrawing(true);
           }}
-          onMouseLeave={() => { setDrawing(false); setStart(null); setCurrent(null); }}
+          onPointerMove={e => {
+            if (drawing && e.currentTarget.hasPointerCapture(e.pointerId)) setCurrent(getPos(e));
+          }}
+          onPointerUp={e => {
+            if (!drawing || !start || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            const end = getPos(e);
+            const x = Math.min(start.x, end.x);
+            const y = Math.min(start.y, end.y);
+            const width = Math.abs(end.x - start.x);
+            const height = Math.abs(end.y - start.y);
+            if (width > 0.001 && height > 0.001) onAdd({ page: pageIndex, x, y, width, height });
+            cancel();
+          }}
+          onPointerCancel={cancel}
+          onLostPointerCapture={cancel}
         />
         <div className="absolute top-4 left-4 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity">
           <div className="bg-surface-tint text-surface text-[9px] font-headline font-black px-2 py-1 rounded tracking-tighter uppercase">Redaction Mode</div>
         </div>
       </div>
 
-      <div className="flex items-center justify-between mt-4 px-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 mt-4 px-2">
         <div className="flex items-center gap-3">
           <span className="w-1.5 h-1.5 bg-surface-tint rounded-full animate-pulse"></span>
           <span className="text-[10px] font-mono text-outline-variant uppercase tracking-widest leading-none">

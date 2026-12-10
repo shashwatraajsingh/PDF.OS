@@ -97,8 +97,8 @@ export function SignaturePad({ onSignature }: SignaturePadProps) {
   };
 
   return (
-    <div className="glass-card rounded-2xl p-10 animate-fade-in-up bg-surface-container-low border-white/5 space-y-8">
-      <div className="flex items-center justify-between">
+    <div className="glass-card rounded-2xl p-3 sm:p-8 animate-fade-in-up bg-surface-container-low border-white/5 space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-headline text-2xl text-white font-black tracking-tighter uppercase">Signature Matrix</h3>
 
         {/* Mode tabs */}
@@ -107,7 +107,7 @@ export function SignaturePad({ onSignature }: SignaturePadProps) {
             <button
               key={m}
               onClick={() => setMode(m)}
-              className={`px-6 py-2 rounded-full text-[10px] font-headline font-black uppercase tracking-widest transition-all ${mode === m
+              className={`px-4 sm:px-6 py-2 rounded-full text-[10px] font-headline font-black uppercase tracking-widest transition-all ${mode === m
                   ? "bg-surface-tint text-surface shadow-[0_0_20px_rgba(0,220,229,0.3)]"
                   : "text-on-surface-variant hover:text-white"
                 }`}
@@ -139,7 +139,7 @@ export function SignaturePad({ onSignature }: SignaturePadProps) {
             ref={canvasRef}
             width={800}
             height={300}
-            className="w-full h-[200px] cursor-crosshair opacity-90 transition-opacity group-hover:opacity-100"
+            className="block w-full h-auto cursor-crosshair opacity-90 transition-opacity group-hover:opacity-100"
             style={{ touchAction: "none" }}
             onMouseDown={startDraw}
             onMouseMove={draw}
@@ -161,7 +161,7 @@ export function SignaturePad({ onSignature }: SignaturePadProps) {
           <span className="material-symbols-outlined text-sm group-hover/btn:translate-y-1 transition-transform">verified</span>
           Authorize Signature
         </button>
-        <button onClick={clearCanvas} className="w-14 h-14 rounded-xl flex items-center justify-center border border-white/5 text-outline-variant hover:bg-white/5 hover:text-error transition-all">
+        <button onClick={clearCanvas} aria-label="Clear signature" className="w-12 h-12 shrink-0 rounded-xl flex items-center justify-center border border-white/5 text-outline-variant hover:bg-white/5 hover:text-error transition-all">
           <span className="material-symbols-outlined">delete</span>
         </button>
       </div>

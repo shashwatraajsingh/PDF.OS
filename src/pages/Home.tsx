@@ -17,17 +17,17 @@ export default function Home() {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto space-y-20 pb-20 animate-fade-in-up">
+    <div className="max-w-6xl mx-auto space-y-12 pb-8 sm:space-y-20 sm:pb-20 animate-fade-in-up">
       {/* Hero Section */}
       <section className="relative group">
         <div className="absolute inset-0 bg-gradient-to-r from-surface-tint/20 to-transparent blur-[120px] -z-10 opacity-50 group-hover:opacity-100 transition-opacity"></div>
-        <div className="grid grid-cols-12 gap-12 items-center">
-          <div className="col-span-12 lg:col-span-7 space-y-8">
+        <div className="grid grid-cols-1 gap-8 items-center xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-12">
+          <div className="min-w-0 space-y-8">
             <div className="flex items-center gap-3">
               <span className="w-2 h-2 bg-surface-tint rounded-full shadow-[0_0_15px_rgba(0,220,229,1)] px-0 py-0 animate-pulse"></span>
               <span className="text-[10px] font-headline font-black uppercase tracking-[0.4em] text-surface-tint">Status: AI Parsing Active</span>
             </div>
-            <h1 className="font-headline text-8xl text-white font-black tracking-tighter uppercase leading-[0.85] select-none">
+            <h1 className="font-headline text-[clamp(2.75rem,8vw,5.25rem)] xl:text-[clamp(3rem,5.5vw,6rem)] text-white font-black tracking-tighter uppercase leading-[0.85] select-none">
               AI-Ready<br />
               <span className="text-white/20" style={{ backgroundImage: 'linear-gradient(to right, #00dce5, #8422dc)', WebkitBackgroundClip: 'text', color: 'transparent' }}>Document</span><br />
               Parsing
@@ -35,18 +35,18 @@ export default function Home() {
             <p className="text-outline-variant font-body text-base max-w-md leading-relaxed">
               Instantly transform flat PDFs into deeply structured, token-optimized JSON context. Supercharge your Large Language Models directly from your browser.
             </p>
-            <div className="flex wrap items-center gap-6 pt-4">
-              <button onClick={() => navigate('/tool/pdf-to-ai')} className="bg-white text-black px-10 py-5 rounded-2xl font-headline font-black text-xs tracking-widest uppercase hover:scale-105 active:scale-95 transition-all shadow-[0_20px_40px_rgba(255,255,255,0.1)] flex items-center gap-3 group">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-6 pt-4">
+              <button onClick={() => navigate('/tool/pdf-to-ai')} className="bg-white text-black px-5 py-4 sm:px-8 sm:py-5 rounded-2xl font-headline font-black text-xs tracking-widest uppercase hover:scale-105 active:scale-95 transition-all shadow-[0_20px_40px_rgba(255,255,255,0.1)] flex items-center gap-3 group">
                 <span className="material-symbols-outlined group-hover:scale-125 transition-transform">smart_toy</span>
                 Try PDF to AI
               </button>
-              <button onClick={() => navigate('/tools')} className="border border-white/10 hover:border-surface-tint/40 hover:bg-surface-tint/5 text-white px-10 py-5 rounded-2xl font-headline font-black text-xs tracking-widest uppercase transition-all flex items-center gap-3">
+              <button onClick={() => navigate('/tools')} className="border border-white/10 hover:border-surface-tint/40 hover:bg-surface-tint/5 text-white px-5 py-4 sm:px-8 sm:py-5 rounded-2xl font-headline font-black text-xs tracking-widest uppercase transition-all flex items-center gap-3">
                 Other Tools
               </button>
             </div>
           </div>
 
-          <div className="col-span-12 lg:col-span-5 grid grid-cols-2 gap-4">
+          <div className="min-w-0 grid grid-cols-2 gap-4">
             <div className="col-span-2 glass-card bg-surface-container-low border-white/5 p-8 rounded-3xl space-y-6">
               <div className="flex justify-between items-center text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint">
                 <span>System Health</span>
@@ -61,7 +61,7 @@ export default function Home() {
               </div>
             </div>
             {stats.map(stat => (
-              <div key={stat.label} className="glass-card bg-white/5 border-white/5 p-6 rounded-2xl space-y-2">
+              <div key={stat.label} className="glass-card bg-white/5 border-white/5 p-4 sm:p-6 rounded-2xl space-y-2">
                 <p className="text-[9px] font-headline font-black uppercase tracking-widest text-outline-variant">{stat.label}</p>
                 <p className="text-2xl font-headline font-black text-white">{stat.value}</p>
               </div>
@@ -71,18 +71,18 @@ export default function Home() {
       </section>
 
       {/* Grid Section */}
-      <section className="space-y-12">
-        <div className="flex items-end justify-between border-b border-white/5 pb-8">
+      <section className="space-y-6 sm:space-y-12">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-8">
           <h2 className="font-headline text-2xl text-white font-black tracking-tight uppercase">Popular Tools</h2>
           <button onClick={() => navigate('/tools')} className="text-[10px] font-headline font-black uppercase tracking-widest text-surface-tint hover:underline transition-all">View All Tools</button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-6">
           {tools.map((tool) => (
             <div
               key={tool.id}
               onClick={() => navigate(`/tool/${tool.id}`)}
-              className="glass-card bg-surface-container-lowest border border-white/5 rounded-3xl p-8 transition-all hover:-translate-y-2 hover:bg-surface-tint/[0.03] hover:border-surface-tint/30 group cursor-pointer"
+              className="glass-card bg-surface-container-lowest border border-white/5 rounded-3xl p-5 sm:p-8 transition-all hover:-translate-y-2 hover:bg-surface-tint/[0.03] hover:border-surface-tint/30 group cursor-pointer"
             >
               <div className="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center mb-10 group-hover:bg-surface-tint/10 transition-colors">
                 <span className="material-symbols-outlined text-4xl text-white/20 group-hover:text-surface-tint group-hover:scale-110 transition-all">{tool.icon}</span>
@@ -104,11 +104,11 @@ export default function Home() {
           {/* PDF to AI Focus Card */}
           <div
             onClick={() => navigate('/tool/pdf-to-ai')}
-            className="col-span-1 md:col-span-2 lg:col-span-2 glass-card bg-surface-tint/5 border border-surface-tint/20 rounded-3xl p-10 flex flex-col justify-between transition-all hover:-translate-y-2 hover:bg-surface-tint/10 group cursor-pointer relative overflow-hidden"
+            className="col-span-1 md:col-span-2 lg:col-span-2 glass-card bg-surface-tint/5 border border-surface-tint/20 rounded-3xl p-5 sm:p-10 flex flex-col justify-between transition-all hover:-translate-y-2 hover:bg-surface-tint/10 group cursor-pointer relative overflow-hidden"
           >
             <div className="absolute top-0 right-0 w-48 h-48 bg-surface-tint/10 blur-[60px] -mr-24 -mt-24 pointer-events-none"></div>
-            <div className="flex items-center justify-between mb-8">
-              <div className="w-16 h-16 bg-surface-tint/20 text-surface-tint rounded-2xl flex items-center justify-center border border-surface-tint/40 shadow-[0_0_30px_rgba(0,220,229,0.2)]">
+            <div className="flex items-center justify-between gap-3 mb-8">
+              <div className="w-16 h-16 shrink-0 bg-surface-tint/20 text-surface-tint rounded-2xl flex items-center justify-center border border-surface-tint/40 shadow-[0_0_30px_rgba(0,220,229,0.2)]">
                 <span className="material-symbols-outlined text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>smart_toy</span>
               </div>
               <div className="text-right">
@@ -127,8 +127,8 @@ export default function Home() {
       </section>
 
       {/* Footer Info */}
-      <footer className="pt-20 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8 opacity-40 hover:opacity-100 transition-opacity">
-        <div className="flex items-center gap-6">
+      <footer className="pt-10 sm:pt-20 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8 opacity-40 hover:opacity-100 transition-opacity">
+        <div className="flex flex-wrap items-center justify-center gap-4">
           <span className="text-[10px] font-body uppercase tracking-[0.4em] text-outline-variant">Safe & Private</span>
           <span className="text-[10px] font-body uppercase tracking-[0.4em] text-outline-variant">Encryption Enabled</span>
         </div>

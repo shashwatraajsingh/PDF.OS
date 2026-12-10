@@ -1,3 +1,4 @@
+import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { PDFDocument } from 'pdf-lib';
 
 export async function loadPdf(file: File): Promise<PDFDocument> {
@@ -12,11 +13,7 @@ export function toBlob(bytes: Uint8Array): Blob {
 export async function getPdfjsLib() {
   const pdfjsLib = await import('pdfjs-dist');
   if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-    try {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href;
-    } catch {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = \`https://unpkg.com/pdfjs-dist@\${pdfjsLib.version}/build/pdf.worker.min.mjs\`;
-    }
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
   }
   return pdfjsLib;
 }

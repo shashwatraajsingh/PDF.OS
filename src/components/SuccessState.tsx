@@ -13,17 +13,17 @@ function formatSize(bytes: number) {
 
 export function SuccessState({ originalSize, resultSize, onDownload, filename }: SuccessStateProps) {
   return (
-    <div className="glass-card rounded-3xl p-12 sm:p-16 text-center animate-fade-in-up border-white/10 bg-surface-tint/[0.02] relative overflow-hidden group">
+    <div className="glass-card rounded-3xl p-5 sm:p-10 xl:p-16 text-center animate-fade-in-up border-white/10 bg-surface-tint/[0.02] relative overflow-hidden group">
       <div className="absolute top-0 right-0 w-48 h-48 bg-surface-tint/10 blur-[80px] -mr-24 -mt-24 transition-opacity opacity-50 group-hover:opacity-100"></div>
 
       <div className="inline-flex items-center justify-center w-24 h-24 rounded-2xl bg-surface-container-high mb-8 border border-surface-tint/20 group-hover:scale-110 transition-all shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
         <span className="material-symbols-outlined text-5xl text-surface-tint" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
       </div>
 
-      <h3 className="font-headline text-5xl text-white mb-3 font-black tracking-tighter uppercase leading-none">Task<br /><span className="text-surface-tint">Finished!</span></h3>
+      <h3 className="font-headline text-3xl sm:text-5xl text-white mb-3 font-black tracking-tighter uppercase leading-none">Task<br /><span className="text-surface-tint">Finished!</span></h3>
       <p className="text-[10px] font-body text-on-surface-variant uppercase tracking-[0.4em] font-black mb-12">Your file is ready for download.</p>
 
-      <div className="bg-surface-container-lowest glass-card py-5 px-8 rounded-2xl inline-block mb-12 border-white/5 mx-auto max-w-full">
+      <div className="bg-surface-container-lowest glass-card py-5 px-3 sm:px-8 rounded-2xl inline-block mb-12 border-white/5 mx-auto max-w-full">
         <p className="text-xs font-body font-bold text-surface-tint truncate whitespace-nowrap overflow-hidden max-w-[200px] sm:max-w-xs uppercase tracking-widest">{filename}</p>
       </div>
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { RotateCw, RotateCcw, X } from "lucide-react";
+import { RotateCw, RotateCcw, ChevronLeft, ChevronRight } from "lucide-react";
 
 type PDFDoc = import("pdfjs-dist").PDFDocumentProxy;
 
@@ -83,7 +83,7 @@ function LazyThumbnail({
         canvas.height = viewport.height;
         const ctx = canvas.getContext("2d")!;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        await page.render({ canvasContext: ctx, viewport } as any).promise;
+        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
         if (!cancelled) setRendered(true);
       } catch { /* component unmounted or page invalid */ }
     })();
@@ -95,24 +95,24 @@ function LazyThumbnail({
   return (
     <div
       ref={sentinelRef}
-      className={`inline-flex flex-col items-center gap-1 transition-all duration-150 ${mode === "select" ? "cursor-pointer" : ""
+      className={`inline-flex max-w-full flex-col items-center gap-1 transition-all duration-150 ${mode === "select" ? "cursor-pointer" : ""
         } ${isDragging ? "opacity-40 scale-95" : ""}`}
       onClick={mode === "select" ? onSelect : undefined}
     >
       {label && (
         <span className="text-[9px] font-mono text-muted-foreground truncate max-w-[140px]">{label}</span>
       )}
-      <div className={`relative ${isDropTarget ? "ring-2 ring-dashed ring-foreground rounded-lg" : ""}`}>
+      <div className={`relative max-w-full ${isDropTarget ? "ring-2 ring-dashed ring-foreground rounded-lg" : ""}`}>
         {/* Placeholder */}
         {!rendered && (
           <div
-            className="rounded-lg bg-muted animate-pulse border border-border"
+            className="max-w-full rounded-lg bg-muted animate-pulse border border-border"
             style={{ width, height: width * 1.41 }}
           />
         )}
         <canvas
           ref={canvasRef}
-          className={`rounded-xl border shadow-sm bg-surface-container transition-all ${selected && mode === "select"
+          className={`h-auto max-w-full rounded-xl border shadow-sm bg-surface-container transition-all ${selected && mode === "select"
               ? "ring-2 ring-surface-tint border-surface-tint"
               : "border-white/5"
             } ${!rendered ? "hidden" : ""}`}
@@ -141,7 +141,7 @@ function LazyThumbnail({
         <div className="flex items-center gap-0.5">
           <button
             onClick={(e) => { e.stopPropagation(); onRotateLeft?.(); }}
-            className="p-1 rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+            className="grid size-10 place-items-center rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
             title="Rotate left"
           >
             <RotateCcw size={13} strokeWidth={1.5} />
@@ -149,7 +149,7 @@ function LazyThumbnail({
           <span className="text-[10px] font-mono text-muted-foreground w-5 text-center">{pageNumber}</span>
           <button
             onClick={(e) => { e.stopPropagation(); onRotateRight?.(); }}
-            className="p-1 rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+            className="grid size-10 place-items-center rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
             title="Rotate right"
           >
             <RotateCw size={13} strokeWidth={1.5} />
@@ -218,7 +218,8 @@ export function PageGrid({
         els.forEach((el) => {
           const rect = el.getBoundingClientRect();
           const cx = rect.left + rect.width / 2;
-          const d = Math.abs(ev.clientX - cx);
+          const cy = rect.top + rect.height / 2;
+          const d = Math.hypot(ev.clientX - cx, ev.clientY - cy);
           if (d < best) { best = d; closest = parseInt(el.getAttribute("data-pgrid-idx")!); }
         });
         const target = closest !== dragIdxRef.current ? closest : null;
@@ -251,7 +252,14 @@ export function PageGrid({
 
   const containerClass = horizontal
     ? "flex gap-3 overflow-x-auto pb-2"
-    : "grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3";
+    : "grid grid-cols-[repeat(auto-fill,minmax(min(100%,140px),1fr))] gap-3";
+
+  const movePage = (from: number, to: number) => {
+    if (to < 0 || to >= order.length) return;
+    const next = [...order];
+    [next[from], next[to]] = [next[to], next[from]];
+    onOrderChange?.(next);
+  };
 
   return (
     <div className={containerClass}>
@@ -259,14 +267,14 @@ export function PageGrid({
         const pageNum = pageIdx + 1;
         return (
           <div
-            key={`${pageIdx}-${i}`}
+            key={pageIdx}
             data-pgrid-idx={i}
             onMouseDown={
               mode === "reorder"
-                ? (e) => { e.preventDefault(); startDrag(i); }
+                ? (e) => { if (e.button === 0 && !(e.target as HTMLElement).closest("button")) { e.preventDefault(); startDrag(i); } }
                 : undefined
             }
-            className={`${mode === "reorder" ? "cursor-grab active:cursor-grabbing select-none" : ""} ${horizontal ? "flex-shrink-0" : ""
+            className={`min-w-0 ${mode === "reorder" ? "cursor-grab active:cursor-grabbing select-none" : ""} ${horizontal ? "flex-shrink-0" : ""
               }`}
           >
             <LazyThumbnail
@@ -290,6 +298,16 @@ export function PageGrid({
               isDragging={dragIdx === i}
               isDropTarget={dropIdx === i}
             />
+            {mode === "reorder" && (
+              <div className="flex gap-1">
+                <button type="button" aria-label={`Move page ${pageNum} earlier`} disabled={i === 0} onClick={() => movePage(i, i - 1)} className="grid size-11 place-items-center rounded-lg border border-white/10 hover:bg-white/5 disabled:opacity-30">
+                  <ChevronLeft size={17} aria-hidden="true" />
+                </button>
+                <button type="button" aria-label={`Move page ${pageNum} later`} disabled={i === order.length - 1} onClick={() => movePage(i, i + 1)} className="grid size-11 place-items-center rounded-lg border border-white/10 hover:bg-white/5 disabled:opacity-30">
+                  <ChevronRight size={17} aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </div>
         );
       })}
