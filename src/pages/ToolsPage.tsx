@@ -17,25 +17,25 @@ export default function ToolsPage() {
 
     return (
         <div className="animate-fade-in-up">
-            <section className="mb-16">
+            <section className="mb-8 sm:mb-16">
                 <div className="flex justify-between items-end">
                     <div>
                         <div className="flex items-center gap-3 mb-4">
                             <span className="w-2 h-2 bg-surface-tint rounded-full shadow-[0_0_15px_rgba(0,220,229,1)]"></span>
                             <span className="text-[10px] font-headline font-black uppercase tracking-[0.4em] text-surface-tint">Tool Directory</span>
                         </div>
-                        <h2 className="font-headline text-7xl text-white font-black tracking-tighter uppercase leading-none">Find Your<br /><span className="text-white/20">Helper</span></h2>
+                        <h2 className="font-headline text-[clamp(2.5rem,8vw,4.5rem)] text-white font-black tracking-tighter uppercase leading-none">Find Your<br /><span className="text-white/20">Helper</span></h2>
                     </div>
                 </div>
             </section>
 
             <section>
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 pb-20">
+                <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-4 sm:gap-6 pb-10">
                     {filteredTools.map(([id, tool]) => (
                         <div
                             key={id}
                             onClick={() => navigate(`/tool/${id}`)}
-                            className="glass-card bg-surface-container-lowest border border-white/5 rounded-3xl p-8 transition-all hover:-translate-y-2 hover:bg-surface-tint/[0.03] hover:border-surface-tint/30 group cursor-pointer"
+                            className="glass-card bg-surface-container-lowest border border-white/5 rounded-3xl p-5 sm:p-8 transition-all hover:-translate-y-2 hover:bg-surface-tint/[0.03] hover:border-surface-tint/30 group cursor-pointer"
                         >
                             <div className="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center mb-10 group-hover:bg-surface-tint/10 transition-colors">
                                 <span className="material-symbols-outlined text-4xl text-white/20 group-hover:text-surface-tint group-hover:scale-110 transition-all">
@@ -57,9 +57,9 @@ export default function ToolsPage() {
                     ))}
 
                     {filteredTools.length === 0 && (
-                        <div className="col-span-full py-40 text-center space-y-6">
+                        <div className="col-span-full py-20 sm:py-40 text-center space-y-6">
                             <span className="material-symbols-outlined text-6xl text-white/10">search_off</span>
-                            <p className="font-headline text-xl text-white/40 uppercase tracking-widest">No tools found for "{query}"</p>
+                            <p className="font-headline break-words text-xl text-white/40 uppercase tracking-widest">No tools found for "{query}"</p>
                             <button
                                 onClick={() => navigate('/tools')}
                                 className="text-[10px] font-headline font-black text-surface-tint uppercase border-b border-surface-tint/50 pb-1 tracking-[0.2em] hover:text-white hover:border-white transition-all"

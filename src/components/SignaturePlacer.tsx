@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 
 interface SignaturePlacerProps {
-  pdfDoc: any;
+  pdfDoc: import("pdfjs-dist").PDFDocumentProxy;
   pageCount: number;
   signatureDataUrl: string;
   onConfirm: (pageIndex: number, position: { x: number; y: number; width: number; height: number }) => void;
@@ -11,7 +11,6 @@ interface SignaturePlacerProps {
 export function SignaturePlacer({ pdfDoc, pageCount, signatureDataUrl, onConfirm, onBack }: SignaturePlacerProps) {
   const [activePage, setActivePage] = useState(1);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
   const [sigPos, setSigPos] = useState({ x: 50, y: 50 });
   const [sigSize, setSigSize] = useState({ width: 180, height: 70 });
@@ -36,48 +35,66 @@ export function SignaturePlacer({ pdfDoc, pageCount, signatureDataUrl, onConfirm
       setCanvasSize({ width: viewport.width, height: viewport.height });
       const ctx = canvas.getContext("2d")!;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvasContext: ctx, viewport } as any).promise;
+      await page.render({ canvas, canvasContext: ctx, viewport }).promise;
     };
     render();
     return () => { cancelled = true; };
   }, [pdfDoc, activePage]);
 
-  const handleMouseDown = (e: React.MouseEvent) => {
-    const rect = containerRef.current!.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
+  // Translate CSS pixels back into the rendered page coordinate space.
+  const getPoint = (e: PointerEvent<HTMLDivElement>) => {
+    const canvas = canvasRef.current;
+    const rect = canvas?.getBoundingClientRect();
+    if (!rect?.width || !rect.height) return null;
+    return {
+      x: (e.clientX - rect.left) * canvasSize.width / rect.width,
+      y: (e.clientY - rect.top) * canvasSize.height / rect.height,
+      hitX: 20 * canvasSize.width / rect.width,
+      hitY: 20 * canvasSize.height / rect.height,
+    };
+  };
 
-    if (Math.abs(mx - (sigPos.x + sigSize.width)) < 20 && Math.abs(my - (sigPos.y + sigSize.height)) < 20) {
+  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    const point = getPoint(e);
+    if (!point) return;
+    const { x, y, hitX, hitY } = point;
+    if (Math.abs(x - (sigPos.x + sigSize.width)) < hitX && Math.abs(y - (sigPos.y + sigSize.height)) < hitY) {
       setResizing(true);
-      dragStart.current = { x: e.clientX, y: e.clientY };
+      dragStart.current = { x, y };
+    } else if (x >= sigPos.x && x <= sigPos.x + sigSize.width && y >= sigPos.y && y <= sigPos.y + sigSize.height) {
+      setDragging(true);
+      dragStart.current = { x: x - sigPos.x, y: y - sigPos.y };
+    } else {
       return;
     }
-
-    if (mx >= sigPos.x && mx <= sigPos.x + sigSize.width && my >= sigPos.y && my <= sigPos.y + sigSize.height) {
-      setDragging(true);
-      dragStart.current = { x: e.clientX - sigPos.x, y: e.clientY - sigPos.y };
-    }
+    e.currentTarget.setPointerCapture(e.pointerId);
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const point = getPoint(e);
+    if (!point) return;
     if (dragging) {
       setSigPos({
-        x: Math.max(0, Math.min(e.clientX - dragStart.current.x, canvasSize.width - sigSize.width)),
-        y: Math.max(0, Math.min(e.clientY - dragStart.current.y, canvasSize.height - sigSize.height)),
+        x: Math.max(0, Math.min(point.x - dragStart.current.x, canvasSize.width - sigSize.width)),
+        y: Math.max(0, Math.min(point.y - dragStart.current.y, canvasSize.height - sigSize.height)),
       });
     } else if (resizing) {
-      const dx = e.clientX - dragStart.current.x;
-      const newW = Math.max(60, sigSize.width + dx);
-      const ratio = newW / sigSize.width;
-      setSigSize({ width: newW, height: sigSize.height * ratio });
-      dragStart.current = { x: e.clientX, y: e.clientY };
+      const aspect = sigSize.height / sigSize.width;
+      const maxWidth = Math.min(canvasSize.width - sigPos.x, (canvasSize.height - sigPos.y) / aspect);
+      const newWidth = Math.min(maxWidth, Math.max(60, sigSize.width + point.x - dragStart.current.x));
+      if (newWidth > 0) setSigSize({ width: newWidth, height: newWidth * aspect });
+      dragStart.current = point;
     }
   };
 
-  const handleMouseUp = () => {
+  const handlePointerEnd = () => {
     setDragging(false);
     setResizing(false);
   };
+
+  const percent = (value: number, total: number) => total ? `${100 * value / total}%` : "0%";
 
   const handleConfirm = async () => {
     const page = await pdfDoc.getPage(activePage);
@@ -94,8 +111,8 @@ export function SignaturePlacer({ pdfDoc, pageCount, signatureDataUrl, onConfirm
   };
 
   return (
-    <div className="glass-card rounded-2xl p-8 animate-fade-in-up bg-surface-container-low border-white/5 space-y-8">
-      <div className="flex items-center justify-between">
+    <div className="glass-card rounded-2xl p-3 sm:p-8 animate-fade-in-up bg-surface-container-low border-white/5 space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-headline text-2xl text-white font-black tracking-tighter uppercase">Spatial Embed</h3>
 
         <div className="flex items-center gap-2">
@@ -111,24 +128,24 @@ export function SignaturePlacer({ pdfDoc, pageCount, signatureDataUrl, onConfirm
 
       {/* Canvas + signature overlay */}
       <div
-        ref={containerRef}
-        className="relative mx-auto rounded-2xl overflow-hidden cursor-move border border-white/5 bg-black/40 shadow-2xl"
-        style={{ width: canvasSize.width, height: canvasSize.height, transition: 'width 0.3s, height 0.3s' }}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
+        className="relative mx-auto rounded-2xl overflow-hidden cursor-move max-w-full touch-none select-none ring-1 ring-white/5 bg-black/40 shadow-2xl"
+        style={{ width: canvasSize.width }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        onLostPointerCapture={handlePointerEnd}
       >
-        <canvas ref={canvasRef} className="block" />
+        <canvas ref={canvasRef} className="block h-auto w-full" />
 
         {/* Signature Overlay */}
         <div
           className="absolute border-2 border-surface-tint shadow-[0_0_20px_rgba(0,220,229,0.4)] transition-shadow pointer-events-none"
           style={{
-            left: sigPos.x,
-            top: sigPos.y,
-            width: sigSize.width,
-            height: sigSize.height,
+            left: percent(sigPos.x, canvasSize.width),
+            top: percent(sigPos.y, canvasSize.height),
+            width: percent(sigSize.width, canvasSize.width),
+            height: percent(sigSize.height, canvasSize.height),
             backgroundColor: 'rgba(0, 220, 229, 0.05)'
           }}
         >
@@ -147,7 +164,7 @@ export function SignaturePlacer({ pdfDoc, pageCount, signatureDataUrl, onConfirm
         </div>
       </div>
 
-      <div className="flex items-center gap-4 pt-4 border-t border-white/5">
+      <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center border-t border-white/5">
         <button
           onClick={handleConfirm}
           className="flex-1 bg-primary-container text-on-primary-container py-4 rounded-xl font-headline font-black text-sm tracking-widest uppercase transition-all hover:scale-[1.02] active:scale-95 shadow-[0_0_30px_rgba(0,235,245,0.15)] flex items-center justify-center gap-2"

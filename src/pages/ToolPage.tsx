@@ -11,20 +11,10 @@ import { SignaturePlacer } from "../components/SignaturePlacer";
 import { FormFiller } from "../components/FormFiller";
 import { RedactionCanvas } from "../components/RedactionCanvas";
 import { CropPreview } from "../components/CropPreview";
+import { getPdfjsLib } from "../lib/pdf-tools/utils";
 import * as pdfTools from "../lib/pdfTools";
 
 type PDFDoc = import("pdfjs-dist").PDFDocumentProxy;
-
-let pdfjsLib: typeof import("pdfjs-dist") | null = null;
-
-async function getPdfjsLib() {
-  if (!pdfjsLib) {
-    pdfjsLib = await import("pdfjs-dist");
-    const workerUrl = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href;
-    pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
-  }
-  return pdfjsLib;
-}
 
 async function loadPdfDoc(file: File): Promise<PDFDoc> {
   const lib = await getPdfjsLib();
@@ -60,7 +50,7 @@ function WatermarkPreview({ pdfDoc, text, opacity }: { pdfDoc: PDFDoc; text: str
           canvas.height = viewport.height;
           const ctx = canvas.getContext("2d")!;
           ctx.clearRect(0, 0, canvas.width, canvas.height);
-          await page.render({ canvasContext: ctx, viewport } as any).promise;
+          await page.render({ canvas, canvasContext: ctx, viewport }).promise;
           if (cancelled) return;
           ctx.save();
           ctx.translate(canvas.width / 2, canvas.height / 2);
@@ -84,7 +74,7 @@ function WatermarkPreview({ pdfDoc, text, opacity }: { pdfDoc: PDFDoc; text: str
       <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint block mb-2">
         Page Preview ({totalPages} Pages)
       </label>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,180px),1fr))] gap-3">
         {Array.from({ length: totalPages }, (_, i) => (
           <div key={i} className="flex flex-col items-center gap-1 group">
             <canvas
@@ -144,12 +134,12 @@ function MergeFileOrder({ files, onReorder }: { files: File[]; onReorder: (files
           onDragOver={(e) => handleDragOver(e, i)}
           onDrop={(e) => handleDrop(e, i)}
           onDragEnd={handleDragEnd}
-          className={`flex items-center gap-4 rounded-xl px-4 py-3 cursor-grab active:cursor-grabbing select-none transition-all ${dragIdx === i ? "opacity-40 scale-95" : ""
+          className={`flex items-center gap-2 sm:gap-4 rounded-xl px-2 sm:px-4 py-3 cursor-grab active:cursor-grabbing select-none transition-all ${dragIdx === i ? "opacity-40 scale-95" : ""
             } ${dropIdx === i && dragIdx !== i ? "bg-surface-tint/10 border-surface-tint/30" : "bg-surface-container-low border-white/5"} border`}
         >
           <span className="material-symbols-outlined text-outline-variant">drag_indicator</span>
           <span className="text-xs font-mono text-outline w-6">{i + 1}.</span>
-          <span className="text-sm font-headline text-white flex-1 truncate font-medium">{f.name}</span>
+          <span className="text-sm font-headline text-white min-w-0 flex-1 truncate font-medium">{f.name}</span>
           <span className="text-[10px] font-mono text-outline-variant">{formatSize(f.size)}</span>
         </div>
       ))}
@@ -218,7 +208,7 @@ export default function ToolPage() {
         canvas.width = viewport.width;
         canvas.height = viewport.height;
         const ctx = canvas.getContext('2d')!;
-        await page.render({ canvasContext: ctx, viewport } as any).promise;
+        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
         images.push(canvas.toDataURL('image/png'));
       }
       if (!cancelled) {
@@ -512,25 +502,25 @@ export default function ToolPage() {
   return (
     <div className="max-w-6xl mx-auto animate-fade-in-up">
       {/* Tool Header */}
-      <div className="mb-12">
+      <div className="mb-8 sm:mb-12">
         <button onClick={() => navigate("/")} className="px-4 py-2 rounded-full bg-white/5 text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint hover:bg-white/10 transition-all mb-8 flex items-center gap-2">
           <span className="material-symbols-outlined text-sm">arrow_back</span>
           Back to Tools
         </button>
-        <div className="flex items-end gap-6">
-          <div className="w-20 h-20 bg-surface-container-high rounded-2xl flex items-center justify-center border border-surface-tint/20 group">
-            <span className="material-symbols-outlined text-4xl text-surface-tint">{tool.icon}</span>
+        <div className="flex items-center gap-3 sm:gap-6">
+          <div className="w-12 h-12 shrink-0 sm:w-20 sm:h-20 bg-surface-container-high rounded-2xl flex items-center justify-center border border-surface-tint/20 group">
+            <span className="material-symbols-outlined text-2xl sm:text-4xl text-surface-tint">{tool.icon}</span>
           </div>
           <div>
             <span className="font-headline text-sm font-medium tracking-[0.3em] text-surface-tint uppercase mb-2 block">Tool Operation</span>
-            <h1 className="font-headline text-5xl font-light tracking-tighter text-primary">{tool.title.split(' ')[0]} <span className="font-black">{tool.title.split(' ').slice(1).join(' ')}</span></h1>
+            <h1 className="font-headline text-3xl sm:text-5xl font-light tracking-tighter text-primary">{tool.title.split(' ')[0]} <span className="font-black">{tool.title.split(' ').slice(1).join(' ')}</span></h1>
           </div>
         </div>
       </div>
 
       {/* Workspace */}
-      <div className="grid grid-cols-12 gap-8">
-        <div className="col-span-12 lg:col-span-8">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-8">
+        <div className="min-w-0 xl:col-span-8">
           {state === "idle" && (
             <DropZone accept={accept} multiple={tool.inputType !== "single"} onFiles={handleFiles} />
           )}
@@ -538,18 +528,18 @@ export default function ToolPage() {
           {state !== "idle" && state !== "done" && (
             <div className="space-y-6">
               {/* File Metadata Card */}
-              <div className="glass-card rounded-2xl p-6 border-white/5 bg-surface-container-lowest/50 flex items-center justify-between">
-                <div className="flex items-center gap-6">
-                  <div className="w-12 h-12 bg-surface-tint/10 rounded-xl flex items-center justify-center border border-surface-tint/20">
+              <div className="glass-card rounded-2xl p-3 sm:p-6 border-white/5 bg-surface-container-lowest/50 flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-3 sm:gap-6">
+                  <div className="w-12 h-12 shrink-0 bg-surface-tint/10 rounded-xl flex items-center justify-center border border-surface-tint/20">
                     <span className="material-symbols-outlined text-surface-tint">description</span>
                   </div>
-                  <div>
-                    <p className="text-white font-headline font-bold text-sm truncate max-w-xs">{files[0]?.name}</p>
+                  <div className="min-w-0">
+                    <p className="text-white font-headline font-bold text-sm truncate max-w-xs" title={files[0]?.name}>{files[0]?.name}</p>
                     <p className="text-[10px] font-body text-on-surface-variant uppercase tracking-widest">{formatSize(files[0]?.size || 0)} • {pageCount || '...'} PAGES</p>
                   </div>
                 </div>
                 {state === "loaded" && (
-                  <button onClick={() => setState("idle")} className="w-10 h-10 rounded-full flex items-center justify-center text-outline-variant hover:bg-white/5 transition-all">
+                  <button onClick={() => setState("idle")} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-outline-variant hover:bg-white/5 transition-all">
                     <span className="material-symbols-outlined">restart_alt</span>
                   </button>
                 )}
@@ -557,7 +547,7 @@ export default function ToolPage() {
 
               {/* Main Interaction Area */}
               {state === "loaded" && (
-                <div className="glass-card rounded-2xl p-8 border-white/5 min-h-[400px]">
+                <div className="glass-card rounded-2xl p-3 sm:p-6 xl:p-8 border-white/5 min-h-[400px]">
                   {/* Tool-specific UI */}
                   {toolId === "remove-pages" && pdfDoc && (
                     <div className="animate-fade-in-up">
@@ -568,7 +558,7 @@ export default function ToolPage() {
 
                   {toolId === "reorder" && pdfDoc && (
                     <div className="animate-fade-in-up">
-                      <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint block mb-6 px-1">Drag Pages to Reorder</label>
+                      <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-surface-tint block mb-6 px-1">Drag pages or use the arrow buttons to reorder</label>
                       <PageGrid pdfDoc={pdfDoc} pageCount={pageCount} mode="reorder" pageOrder={pageOrder} onOrderChange={setPageOrder} />
                     </div>
                   )}
@@ -600,7 +590,7 @@ export default function ToolPage() {
 
                   {toolId === "redact" && pdfDoc && pageImages.length > 0 && (
                     <div className="space-y-6">
-                      <div className="flex items-center justify-between mb-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <div className="flex items-center gap-2">
                           <button onClick={() => setRedactActivePage(Math.max(0, redactActivePage - 1))} disabled={redactActivePage === 0} className="w-8 h-8 rounded-full border border-white/5 flex items-center justify-center hover:bg-white/5 disabled:opacity-30">
                             <span className="material-symbols-outlined text-sm">chevron_left</span>
@@ -669,7 +659,7 @@ export default function ToolPage() {
               )}
 
               {state === "processing" && (
-                <div className="glass-card rounded-2xl p-12 border-white/5 min-h-[400px] flex flex-col items-center justify-center text-center animate-pulse">
+                <div className="glass-card rounded-2xl p-5 sm:p-12 border-white/5 min-h-[400px] flex flex-col items-center justify-center text-center animate-pulse">
                   <div className="w-24 h-24 bg-surface-tint/10 rounded-full flex items-center justify-center mb-8 border border-surface-tint/20 animate-spin-slow">
                     <span className="material-symbols-outlined text-5xl text-surface-tint">automation</span>
                   </div>
@@ -689,10 +679,10 @@ export default function ToolPage() {
         </div>
 
         {/* Sidebar Controls */}
-        <div className="col-span-12 lg:col-span-4 space-y-8">
+        <div className="min-w-0 xl:col-span-4 space-y-8">
           {state === "loaded" && (
             <div className="space-y-8 animate-fade-in-up">
-              <div className="glass-card rounded-2xl p-8 border-white/5 bg-surface-container-low">
+              <div className="glass-card rounded-2xl p-3 sm:p-6 xl:p-8 border-white/5 bg-surface-container-low">
                 <h4 className="font-headline text-[10px] font-bold uppercase tracking-widest text-surface-tint mb-8">Tool Settings</h4>
 
                 {/* Tool Specific Controls in Sidebar */}
@@ -745,7 +735,7 @@ export default function ToolPage() {
                 </div>
               </div>
 
-              <div className="glass-card rounded-2xl p-8 border-white/5 bg-surface-container-lowest/30">
+              <div className="glass-card rounded-2xl p-3 sm:p-6 xl:p-8 border-white/5 bg-surface-container-lowest/30">
                 <div className="flex justify-between items-center mb-6">
                   <h4 className="font-headline text-[10px] font-bold uppercase tracking-widest text-surface-tint">System Integrity</h4>
                   <span className="material-symbols-outlined text-surface-tint text-sm">enhanced_encryption</span>

@@ -95,21 +95,21 @@ export function PipelineStepCard({
   };
 
   return (
-    <div className={`glass-card rounded-2xl p-8 border-white/5 bg-surface-container-low transition-all relative overflow-hidden group ${result ? 'border-surface-tint/20' : ''}`}>
+    <div className={`glass-card rounded-2xl p-3 sm:p-8 border-white/5 bg-surface-container-low transition-all relative overflow-hidden group ${result ? 'border-surface-tint/20' : ''}`}>
       {/* Running/Success Indicator */}
       {result?.success && (
         <div className="absolute top-0 left-0 w-1 h-full bg-surface-tint shadow-[0_0_15px_rgba(0,220,229,1)]"></div>
       )}
 
-      <div className="flex items-start gap-8">
+      <div className="flex items-start gap-2 sm:gap-6">
         {/* Step number */}
-        <div className="w-10 h-10 rounded-xl bg-surface-container-highest flex items-center justify-center text-xs font-headline font-black text-white/40 group-hover:text-surface-tint transition-colors border border-white/5">
+        <div className="w-8 h-8 shrink-0 sm:w-10 sm:h-10 rounded-xl bg-surface-container-highest flex items-center justify-center text-xs font-headline font-black text-white/40 group-hover:text-surface-tint transition-colors border border-white/5">
           {String(index + 1).padStart(2, '0')}
         </div>
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-4">
-            <h3 className="font-headline text-lg text-white font-black tracking-tighter uppercase">{tool.name}</h3>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+            <h3 className="font-headline text-sm sm:text-lg break-words text-white font-black tracking-tighter uppercase">{tool.name}</h3>
             <span className="bg-surface-tint/10 text-surface-tint text-[8px] font-headline font-black px-2 py-0.5 rounded tracking-tighter uppercase border border-surface-tint/20">
               {tool.category} MODULE
             </span>
@@ -137,7 +137,7 @@ export function PipelineStepCard({
 
       {/* Result row */}
       {result && (
-        <div className={`mt-8 pt-6 border-t border-white/5 flex items-center justify-between text-[10px] font-mono uppercase tracking-widest ${result.success ? 'text-surface-tint' : 'text-error'}`}>
+        <div className={`mt-8 pt-6 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-widest ${result.success ? 'text-surface-tint' : 'text-error'}`}>
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-sm">{result.success ? 'check_circle' : 'error'}</span>
             <span>{result.success ? 'Module Cycle Complete' : `Fault: ${result.error}`}</span>

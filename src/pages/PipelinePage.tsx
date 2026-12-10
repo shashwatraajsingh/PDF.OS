@@ -105,26 +105,26 @@ export default function PipelinePage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-12 pb-24 animate-fade-in-up">
+    <div className="max-w-5xl mx-auto space-y-8 pb-12 sm:space-y-12 sm:pb-24 animate-fade-in-up">
       {/* Header */}
-      <div className="flex items-end justify-between border-b border-white/5 pb-10">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-white/5 pb-6 sm:pb-10">
         <div>
           <div className="flex items-center gap-3 mb-4">
             <span className="w-2 h-2 bg-surface-tint rounded-full shadow-[0_0_15px_rgba(0,220,229,1)]"></span>
             <span className="text-[10px] font-headline font-black uppercase tracking-[0.4em] text-surface-tint">Multi-Tasker</span>
           </div>
-          <h1 className="font-headline text-8xl text-white font-black tracking-tighter uppercase leading-[0.85]">Auto<br /><span className="text-white/20">Process</span></h1>
+          <h1 className="font-headline text-[clamp(2.75rem,8vw,6rem)] text-white font-black tracking-tighter uppercase leading-[0.85]">Auto<br /><span className="text-white/20">Process</span></h1>
         </div>
-        <div className="text-right">
+        <div className="sm:text-right">
           <p className="text-[10px] font-body text-on-surface-variant uppercase tracking-widest leading-relaxed">
             Pick a file and add multiple tools to it.<br />We'll process them all at once.
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-10">
         {/* Left Col: Source & Sequence */}
-        <div className="lg:col-span-8 space-y-16">
+        <div className="min-w-0 xl:col-span-8 space-y-10 sm:space-y-16">
           {/* Step 1: Input */}
           <section className="space-y-6">
             <div className="flex items-center gap-4">
@@ -135,17 +135,17 @@ export default function PipelinePage() {
             {!inputFile ? (
               <DropZone accept=".pdf" multiple={false} onFiles={handleFiles} />
             ) : (
-              <div className="glass-card bg-surface-container-low border-white/5 rounded-2xl p-8 flex items-center justify-between group">
-                <div className="flex items-center gap-6">
-                  <div className="w-14 h-14 bg-surface-tint/10 rounded-xl flex items-center justify-center border border-surface-tint/20">
+              <div className="glass-card bg-surface-container-low border-white/5 rounded-2xl p-4 sm:p-8 flex items-center justify-between gap-2 group">
+                <div className="flex min-w-0 items-center gap-3 sm:gap-6">
+                  <div className="w-12 h-12 shrink-0 sm:w-14 sm:h-14 bg-surface-tint/10 rounded-xl flex items-center justify-center border border-surface-tint/20">
                     <span className="material-symbols-outlined text-surface-tint text-3xl">description</span>
                   </div>
-                  <div>
-                    <h4 className="font-headline text-white font-black tracking-tight uppercase text-lg">{inputFile.name}</h4>
+                  <div className="min-w-0">
+                    <h4 className="font-headline text-white font-black tracking-tight uppercase text-lg truncate" title={inputFile.name}>{inputFile.name}</h4>
                     <p className="text-[10px] font-body text-on-surface-variant uppercase tracking-widest mt-1">{formatSize(inputFile.size)} · STATUS: READY</p>
                   </div>
                 </div>
-                <button onClick={handleReset} className="w-12 h-12 flex items-center justify-center hover:bg-error/10 text-on-surface-variant hover:text-error rounded-xl transition-all">
+                <button onClick={handleReset} className="w-12 h-12 shrink-0 flex items-center justify-center hover:bg-error/10 text-on-surface-variant hover:text-error rounded-xl transition-all">
                   <span className="material-symbols-outlined text-2xl">close</span>
                 </button>
               </div>
@@ -192,19 +192,19 @@ export default function PipelinePage() {
                   </button>
 
                   {/* Tool picker */}
-                  <div className={`overflow-hidden transition-all duration-500 ease-out ${showPicker ? 'max-h-[1000px] opacity-100 mt-8' : 'max-h-0 opacity-0'}`}>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 p-8 glass-card bg-surface-container-low border-white/5 rounded-3xl">
+                  <div className={`${showPicker ? 'mt-6' : 'hidden'}`}>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 p-3 sm:gap-4 sm:p-6 glass-card bg-surface-container-low border-white/5 rounded-3xl">
                       {pipelineTools.map(tool => (
                         <button
                           key={tool.id}
                           onClick={() => addStep(tool.id)}
-                          className="group flex flex-col items-start gap-4 p-5 rounded-2xl border border-white/5 bg-surface-container-lowest hover:bg-surface-tint/10 hover:border-surface-tint/40 transition-all text-left"
+                          className="group flex flex-col items-start min-w-0 gap-3 p-2.5 sm:p-4 rounded-2xl border border-white/5 bg-surface-container-lowest hover:bg-surface-tint/10 hover:border-surface-tint/40 transition-all text-left"
                         >
                           <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-surface-tint/20 transition-colors">
                             <span className="material-symbols-outlined text-white/40 group-hover:text-surface-tint transition-all group-hover:scale-110">{getToolById(tool.id)?.icon || 'settings_input_component'}</span>
                           </div>
                           <div>
-                            <h4 className="text-[11px] font-headline font-black text-white uppercase tracking-widest">{tool.name}</h4>
+                            <h4 className="text-[11px] font-headline font-black text-white uppercase tracking-wide break-words">{tool.name}</h4>
                             <p className="text-[8px] font-body text-on-surface-variant uppercase tracking-tighter mt-1">{tool.category}</p>
                           </div>
                         </button>
@@ -218,8 +218,8 @@ export default function PipelinePage() {
         </div>
 
         {/* Right Col: Operations */}
-        <div className="lg:col-span-4 lg:sticky lg:top-36 h-fit">
-          <div className="glass-card bg-surface-container-low border-white/5 rounded-3xl p-10 space-y-10 shadow-2xl relative overflow-hidden">
+        <div className="min-w-0 xl:col-span-4 xl:sticky xl:top-36 h-fit">
+          <div className="glass-card bg-surface-container-low border-white/5 rounded-3xl p-5 sm:p-8 space-y-6 sm:space-y-10 shadow-2xl relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-surface-tint/5 blur-3xl pointer-events-none"></div>
             <div className="space-y-3">
               <h3 className="font-headline text-xl text-white font-black tracking-widest uppercase">Ready to Run</h3>
@@ -227,11 +227,11 @@ export default function PipelinePage() {
             </div>
 
             <div className="space-y-6">
-              <div className="flex justify-between items-center text-[11px] font-body uppercase tracking-widest">
+              <div className="flex flex-wrap justify-between items-center gap-2 text-[11px] font-body uppercase tracking-widest">
                 <span className="text-on-surface-variant">Tools Added</span>
                 <span className="text-white font-black">{steps.length} Tool{steps.length !== 1 ? 's' : ''}</span>
               </div>
-              <div className="flex justify-between items-center text-[11px] font-body uppercase tracking-widest">
+              <div className="flex flex-wrap justify-between items-center gap-2 text-[11px] font-body uppercase tracking-widest">
                 <span className="text-on-surface-variant">File Size</span>
                 <span className="text-white font-black">{formatSize(inputSize)}</span>
               </div>
