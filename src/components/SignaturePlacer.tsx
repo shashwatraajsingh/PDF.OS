@@ -167,7 +167,7 @@ export function SignaturePlacer({ pdfDoc, pageCount, signatureDataUrl, onConfirm
       <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center border-t border-white/5">
         <button
           onClick={handleConfirm}
-          className="flex-1 bg-primary-container text-on-primary-container py-4 rounded-xl font-headline font-black text-sm tracking-widest uppercase transition-all hover:scale-[1.02] active:scale-95 shadow-[0_0_30px_rgba(0,235,245,0.15)] flex items-center justify-center gap-2"
+          className="flex-1 touch-manipulation bg-primary-container text-on-primary-container py-4 rounded-xl font-headline font-black text-sm tracking-widest uppercase transition-all hover:scale-[1.02] active:scale-95 shadow-[0_0_30px_rgba(0,235,245,0.15)] flex items-center justify-center gap-2"
         >
           Finalize Placement
         </button>

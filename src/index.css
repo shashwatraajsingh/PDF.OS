@@ -67,11 +67,13 @@
     transition: all 0.3s ease;
   }
 
-  .glass-card:hover {
-    background: rgba(53, 53, 52, 0.5);
-    border: 1px solid rgba(0, 235, 245, 0.3);
-    transform: translateY(-2px);
-    box-shadow: 0 10px 40px -10px rgba(0, 220, 229, 0.1);
+  @media (hover: hover) and (pointer: fine) {
+    .glass-card:hover {
+      background: rgba(53, 53, 52, 0.5);
+      border: 1px solid rgba(0, 235, 245, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 40px -10px rgba(0, 220, 229, 0.1);
+    }
   }
 
   .active-glow {
